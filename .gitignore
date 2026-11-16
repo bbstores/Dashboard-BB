@@ -49,3 +49,6 @@ tsc_errors.log
 
 # Ghi chú Claude local — chứa token Lark, không commit
 CLAUDE.local.md
+
+# Bộ nhớ Claude + file mang sang máy mới — chép tay, không commit
+/transfer/
