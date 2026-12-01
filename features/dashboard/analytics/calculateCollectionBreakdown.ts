@@ -38,6 +38,9 @@ const STATUS_ORDER = [
   "skip",
 ];
 
+/** Skip đã BOD Duyệt nằm trong Done, nên Skip còn lại là Skip chưa được BOD duyệt. */
+const STATUS_LABELS: Record<string, string> = { skip: "Skip · BOD chưa duyệt" };
+
 const STAGE_ORDER = [
   "viết content",
   "viết caption",
@@ -96,7 +99,9 @@ export function calculateCollectionBreakdown(
 ): CollectionBreakdown {
   const done = tasks.filter(isCollectionDone);
   const remaining = tasks.filter((task) => !isCollectionDone(task));
-  const statuses = groupBy(remaining, (task) => task.status, STATUS_ORDER);
+  const statuses = groupBy(remaining, (task) => task.status, STATUS_ORDER).map(
+    (status) => ({ ...status, label: STATUS_LABELS[status.key] ?? status.label }),
+  );
 
   const stages = groupBy(tasks, (task) => task.stage, STAGE_ORDER).map(
     (stage): CollectionStageRow => {

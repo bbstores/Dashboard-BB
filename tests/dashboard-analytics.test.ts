@@ -1785,7 +1785,7 @@ test("breaks the unfinished part of a collection down by stage and status", () =
   assert.equal(result.done.minutes + result.remaining.minutes, result.all.minutes);
   assert.deepEqual(
     result.statuses.map((status) => [status.label, status.tasks.length]),
-    [["To Do", 2], ["Skip", 1], ["Trạng thái lạ", 1], ["Chưa xác định", 1]],
+    [["To Do", 2], ["Skip · BOD chưa duyệt", 1], ["Trạng thái lạ", 1], ["Chưa xác định", 1]],
   );
   assert.deepEqual(
     result.stages.map((stage) => stage.label),
@@ -1797,6 +1797,29 @@ test("breaks the unfinished part of a collection down by stage and status", () =
   assert.equal(
     result.stages.flatMap((stage) => stage.cells).reduce((sum, cell) => sum + cell.tasks.length, 0),
     result.remaining.tasks.length,
+  );
+});
+
+test("counts Skip as done in a collection only when BOD DUYỆT is exactly Duyệt", () => {
+  const collection = "BST 08.2026-Tiệc";
+  const result = calculateCollections(
+    [
+      task("APPROVED", { collection, status: "Skip", bodApproval: "DUYỆT " }),
+      task("REJECTED", { collection, status: "Skip", bodApproval: "KHÔNG DUYỆT " }),
+      task("FIXED", { collection, status: "Skip", bodApproval: "ĐÃ SỬA" }),
+      task("BLANK", { collection, status: "Skip", bodApproval: "" }),
+      task("NO-COLUMN", { collection, status: "Skip", bodApproval: undefined }),
+      task("TODO-APPROVED", { collection, status: "To Do", bodApproval: "DUYỆT" }),
+    ],
+    "08.2026",
+  );
+  assert.deepEqual(result.collectionDone.map((item) => item.code), ["APPROVED"]);
+  assert.equal(result.childCollections[0].taskDone, 1);
+
+  const breakdown = calculateCollectionBreakdown(result.collectionTasks);
+  assert.deepEqual(
+    breakdown.statuses.map((status) => [status.label, status.tasks.length]),
+    [["To Do", 1], ["Skip · BOD chưa duyệt", 4]],
   );
 });
 

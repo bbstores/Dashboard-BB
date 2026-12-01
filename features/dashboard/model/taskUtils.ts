@@ -260,9 +260,24 @@ export function collectionNames(task: Task, month: string) {
   );
 }
 
+/**
+ * Skip bỏ qua bước Checking và đi thẳng lên BOD: chỉ xong khi BOD DUYỆT đúng
+ * bằng "Duyệt". So khớp nguyên ô vì "KHÔNG DUYỆT" cũng chứa chữ "duyệt".
+ */
+function isBodApprovedSkip(task: Pick<Task, "status" | "bodApproval">) {
+  return (
+    normalizedKey(task.status) === "skip" &&
+    normalizedKey(task.bodApproval) === "duyệt"
+  );
+}
+
 export function isCollectionDone(task: Task) {
   const status = normalizedKey(task.status);
-  return status === "done" || status === "kinh doanh done";
+  return (
+    status === "done" ||
+    status === "kinh doanh done" ||
+    isBodApprovedSkip(task)
+  );
 }
 
 export function outsourceName(task: Task) {

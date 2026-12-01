@@ -255,7 +255,7 @@ function BreakdownMatrix({
                   </th>
                 ))}
                 <th scope="col" className="bstSum">Chưa Done</th>
-                <th scope="col">Done / tổng công đoạn</th>
+                <th scope="col">Done / tổng</th>
               </tr>
             </thead>
             <tbody>

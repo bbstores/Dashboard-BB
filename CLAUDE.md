@@ -62,6 +62,8 @@ Tài liệu nghiệp vụ trong `docs/`:
 - Chỉ loại **Pending / Cancel** và **Archived**.
 - **Skip** = task được bỏ qua bước kiểm duyệt của Hiếu, vẫn là task thật: vẫn tính sản
   lượng, vẫn phải nằm trong chuỗi Task Phụ Thuộc. Không được loại Skip.
+- Tiến độ BST (chốt 01/12/2026): Skip + `BOD DUYỆT` = "DUYỆT" là **Done**; Skip với giá trị khác (trống,
+  KHÔNG DUYỆT, ĐANG SỬA, ĐÃ SỬA…) là chưa Done. Code: `isCollectionDone()`.
 
 ### Luồng kiểm duyệt
 Media làm → **Trung Hiếu (Producer)** duyệt → cấp lead (**Thùy An, Boss BB, Thu Trang**
