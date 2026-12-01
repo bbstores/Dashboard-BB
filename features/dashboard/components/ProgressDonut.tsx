@@ -56,31 +56,3 @@ export function ProgressDonut({
     </div>
   );
 }
-
-export function MiniProgressDonut({
-  label,
-  done,
-  total,
-}: {
-  label: string;
-  done: number;
-  total: number;
-}) {
-  const percent = total ? Math.min(100, (done / total) * 100) : 0;
-  return (
-    <div className="miniProgress">
-      <div
-        className="miniDonut"
-        style={{
-          width: 82,
-          height: 82,
-          background: `conic-gradient(var(--lime) 0 ${percent}%, rgba(255,255,255,.16) ${percent}% 100%)`,
-        }}
-      >
-        <div>{Math.round(percent)}%</div>
-      </div>
-      <span>{label}</span>
-      <small>{formatNumber(done)} / {formatNumber(total)}</small>
-    </div>
-  );
-}

@@ -108,7 +108,7 @@ Làm trong scratchpad, vì lark-cli ghi file `.ndjson` ra thư mục hiện tạ
 5. **Gửi user tổng số task theo BST và công đoạn, các điểm lạ. Chờ user đồng ý.**
 6. `python3 bst_tasks.py apply --config config.json`. Có thể chạy `--only "<BST>"` để tạo thử một BST trước. `apply` tự dừng nếu BST đã có task.
 7. `python3 bst_tasks.py verify --config config.json`: đối chiếu tên, công đoạn, trạng thái, format, mã, BST, link và số phút với plan.
-8. Đợi khoảng 1 phút để automation +10 chạy xong, rồi chạy `python3 bst_tasks.py fix-minutes --config config.json --apply` để đưa Edit ảnh về đúng 1.7 (mục 7). Báo user: dải mã TSK, số task, số link, số phút đã chỉnh.
+8. Báo user: dải mã TSK, số task, số link. Từ 19/11/2026 automation +10 đã tắt, số phút giữ đúng 1.7, không cần chạy `fix-minutes` nữa. Vẫn nên đọc lại số phút sau 1 phút để chắc automation chưa bị bật lại (mục 7).
 9. **Hỏi user ngày đăng dự kiến**, ghi vào `post_date`. Chạy `python3 bst_tasks.py platforms --config config.json` để xem trước: số task gắn, số bài 2.7 sẽ sinh, định dạng chưa có luật. Gửi user, chờ đồng ý.
 10. `python3 bst_tasks.py platforms --config config.json --apply`. Đợi vài phút, đọc lại, đối chiếu số bài 2.7 của từng task với số nền tảng (không tính Không Đăng Social). Lần đầu áp luật mới thì nên ghi thử vài task trước.
 
@@ -124,7 +124,7 @@ Lần T12/2026 (TSK11517–TSK11970) tạo theo **đợt độ sâu**, nên mã 
 
 ## 7. Bẫy đã gặp
 
-- **Automation cộng +10 phút.** Vài giây sau khi tạo, một automation (người sửa hiện là "Base Assistant") cộng thêm 10 phút vào `Số phút dự kiến` của task Viết Content, Edit và Graphic Design. Quay, Chụp, Caption giữ nguyên. Automation này **không có trong `+workflow-list`**, và cũng chạy với task Media Planner tạo tay (TSK11499 20→30, TSK11502 60→70…).
+- **Automation cộng +10 phút (đã tắt 19/11/2026).** Luồng cộng là workflow "TASK | Xóa phút dự kiến khi Sai Số Phút = True" (`wkfQvTLy7iqwiRk9`), chạy sau khi "Gán cờ Sai Số Phút" bật cờ True; user đã tắt trên UI, từ đó số phút giữ đúng 1.7. Ghi chú cũ bên dưới giữ để tra lịch sử. Vài giây sau khi tạo, automation (người sửa "Base Assistant") cộng thêm 10 phút vào `Số phút dự kiến` của task Viết Content, Edit và Graphic Design. Quay, Chụp, Caption giữ nguyên. Lúc đó tưởng automation này không có trong `+workflow-list`; thực ra chính là workflow trên. Nó cũng chạy với task Media Planner tạo tay (TSK11499 20→30, TSK11502 60→70…).
   **Luật user chốt 30/10/2026:**
   - Edit video +10 (setup), Viết Content +10 (lên ý tưởng), Graphic +10.
   - **Edit ảnh không +10**, vì đây chỉ là bước trung gian; phần +10 của ảnh nằm ở Graphic.

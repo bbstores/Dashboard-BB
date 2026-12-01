@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { calculateDailyTaskChart } from "../features/dashboard/analytics/calculateDailyTaskChart";
 import { calculateDashboardStats } from "../features/dashboard/analytics/calculateDashboardStats";
+import { calculateCollectionBreakdown } from "../features/dashboard/analytics/calculateCollectionBreakdown";
 import { calculateCollections } from "../features/dashboard/analytics/calculateCollections";
 import {
   calculateMediaCapacity,
@@ -1767,6 +1768,36 @@ test("excludes Pending / Cancel tasks from every collection metric", () => {
   assert.equal(result.childCollections.length, 1);
   assert.equal(result.childCollections[0].taskTotal, 1);
   assert.equal(result.childCollections[0].minuteTotal, 60);
+});
+
+test("breaks the unfinished part of a collection down by stage and status", () => {
+  const result = calculateCollectionBreakdown([
+    task("DONE", { stage: "Quay", status: "Done", expectedMinutes: 10 }),
+    task("KD", { stage: "Edit", status: "Kinh Doanh Done", expectedMinutes: 20 }),
+    task("SKIP", { stage: "Edit", status: "Skip", expectedMinutes: 30 }),
+    task("TODO", { stage: "Edit", status: "To Do", expectedMinutes: 40 }),
+    task("TODO-CASE", { stage: "edit ", status: "to do", expectedMinutes: 50 }),
+    task("BLANK", { stage: "Graphic Design", status: "", expectedMinutes: 60 }),
+    task("ODD", { stage: "", status: "Trạng thái lạ", expectedMinutes: 70 }),
+  ]);
+
+  assert.equal(result.done.tasks.length + result.remaining.tasks.length, 7);
+  assert.equal(result.done.minutes + result.remaining.minutes, result.all.minutes);
+  assert.deepEqual(
+    result.statuses.map((status) => [status.label, status.tasks.length]),
+    [["To Do", 2], ["Skip", 1], ["Trạng thái lạ", 1], ["Chưa xác định", 1]],
+  );
+  assert.deepEqual(
+    result.stages.map((stage) => stage.label),
+    ["Quay", "Edit", "Graphic Design", "Chưa xác định"],
+  );
+  const edit = result.stages[1];
+  assert.deepEqual(edit.cells.map((cell) => cell.minutes), [90, 30, 0, 0]);
+  assert.equal(edit.doneMinutes, 20);
+  assert.equal(
+    result.stages.flatMap((stage) => stage.cells).reduce((sum, cell) => sum + cell.tasks.length, 0),
+    result.remaining.tasks.length,
+  );
 });
 
 test("allocates shoot participation by time, tasks and products", () => {

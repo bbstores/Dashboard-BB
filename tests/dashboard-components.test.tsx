@@ -795,14 +795,45 @@ test("collection details open child tasks and the complement of Done for both me
     assert.deepEqual(detail.tasks?.map((row) => row.code), ["CHECKING", "SKIP"]);
   }
 
-  const childButtons = document.querySelectorAll<HTMLButtonElement>(".metricChild");
-  assert.equal(childButtons.length, 2);
-  fireEvent.click(childButtons[0]);
+  fireEvent.click(screen.getByRole("button", { name: /^BST 11\.2026 - Alpha/, pressed: false }));
+  fireEvent.click(screen.getByRole("button", { name: "Xem 4 task" }));
+  assert.match(details[2].title, /^BST 11\.2026 - Alpha/);
   assert.deepEqual(details[2].tasks?.map((row) => row.code), ["DONE", "BUSINESS-DONE", "CHECKING", "SKIP"]);
   fireEvent.click(screen.getByRole("button", { name: "THEO SỐ TASK: xem các task đã hoàn thành" }));
   assert.deepEqual(details[3].tasks?.map((row) => row.code), ["DONE", "BUSINESS-DONE"]);
   fireEvent.click(screen.getByRole("button", { name: /THEO SỐ TASK 2/ }));
   assert.equal(details[4].tasks?.length, 4);
+});
+
+test("collection breakdown drills into a stage × status cell of the selected collection", () => {
+  const tasks = [
+    { ...task(), code: "A-DONE", status: "Done", stage: "Quay", collection: "BST 11.2026 - Alpha" },
+    { ...task(), code: "A-EDIT", status: "To Do", stage: "Edit", expectedMinutes: 30, collection: "BST 11.2026 - Alpha" },
+    { ...task(), code: "B-EDIT", status: "To Do", stage: "Edit", expectedMinutes: 45, collection: "BST 11.2026 - Beta" },
+    { ...task(), code: "B-CANCEL", status: "Pending / Cancel", stage: "Edit", collection: "BST 11.2026 - Beta" },
+  ];
+  const details: DetailView[] = [];
+  render(
+    <HelpProvider>
+      <CollectionSection
+        viewModel={calculateCollections(tasks, "11.2026")}
+        collectionMonth="11.2026"
+        onCollectionMonthChange={() => undefined}
+        onOpenDetail={(detail) => details.push(detail)}
+      />
+    </HelpProvider>,
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Edit · To Do: 2 task" }));
+  assert.deepEqual(details[0].tasks?.map((row) => row.code), ["A-EDIT", "B-EDIT"]);
+
+  fireEvent.click(screen.getByRole("button", { name: /^BST 11\.2026 - Beta/, pressed: false }));
+  fireEvent.click(screen.getByRole("button", { name: "Số phút" }));
+  fireEvent.click(screen.getByRole("button", { name: "Edit · To Do: 45 phút" }));
+  assert.deepEqual(details[1].tasks?.map((row) => row.code), ["B-EDIT"]);
+
+  fireEvent.click(screen.getByRole("button", { name: /^BST 11\.2026 - Alpha · To Do/ }));
+  assert.deepEqual(details[2].tasks?.map((row) => row.code), ["A-EDIT"]);
 });
 
 test("column operators exclude Done variants and combine with search, sorting and pagination", () => {

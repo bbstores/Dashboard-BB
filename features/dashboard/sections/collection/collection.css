@@ -11,10 +11,6 @@
   color: white; border-color: var(--green); background: var(--green);
 }
 
-.collectionCard:has(.metricHoverGroup:hover, .metricHoverGroup:focus-within) {
-  z-index: 100;
-}
-
 .collectionCard .chartKicker { color: var(--lime); }
 
 .collectionCard select { min-width: 185px; border-color: rgba(255,255,255,.2); color: white; background: rgba(255,255,255,.1); }
@@ -25,8 +21,6 @@
 }
 
 .collectionProgressArea { position: relative; }
-
-.metricHoverGroup { height: 100%; }
 
 .progressPanel {
   height: 100%; min-height: 230px; padding: 22px; border: 1px solid rgba(255,255,255,.16);
@@ -88,87 +82,131 @@
 
 .selectPrompt p { max-width: 390px; line-height: 1.6; font-size: 13px; }
 
-.metricHoverGroup { position: relative; min-width: 0; z-index: 0; }
-.metricHoverGroup:focus-within { z-index: 1; }
-.metricHoverGroup:hover { z-index: 2; }
+/* Phân rã phần chưa Done theo trạng thái × công đoạn. */
 
-.metricChildren {
-  position: absolute; top: calc(100% + 12px); z-index: 50;
-  width: calc(200% + 16px); padding: 22px;
-  border: 1px solid rgba(217,255,114,.45); border-radius: 16px;
-  color: white; background: #123f31;
-  box-shadow: 0 22px 55px rgba(6,24,18,.35);
-  opacity: 0; visibility: hidden; transform: translateY(-6px);
-  transition: opacity .16s ease, transform .16s ease, visibility .16s;
-  pointer-events: none;
+.bstBreakdown {
+  margin-top: 16px; padding: 22px; border: 1px solid rgba(255,255,255,.16);
+  border-radius: 16px; background: #123f31;
 }
 
-.metricHoverGroup.tasks .metricChildren { left: 0; }
+.bstBreakdown button { color: inherit; font: inherit; cursor: pointer; }
 
-.metricHoverGroup.minutes .metricChildren { right: 0; }
+.bstBreakdown button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 
-/* Keep the pointer inside the panel while crossing the 12px visual gap. */
-.metricChildren::before {
-  content: ""; position: absolute; left: 0; right: 0; top: -13px; height: 13px;
+.bstBreakdownHeader { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+
+.bstBreakdownHeader h4 { margin: 5px 0 0; font-size: 18px; }
+
+.bstMetricToggle {
+  display: flex; padding: 3px; border: 1px solid rgba(255,255,255,.2); border-radius: 9px;
 }
 
-.metricHoverGroup:hover .metricChildren,
-.metricHoverGroup:focus-within .metricChildren {
-  opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto;
+.bstMetricToggle button {
+  padding: 7px 13px; border: 0; border-radius: 6px; background: transparent;
+  font-size: 12px; font-weight: 700;
 }
 
-.metricChildrenHeader { padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.13); }
+.bstMetricToggle button[aria-pressed="true"] { color: var(--green); background: var(--lime); }
 
-.metricChildrenHeader .chartKicker { display: block; margin-bottom: 4px; color: var(--lime); }
+.bstLegend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0 14px; }
 
-.metricChildrenHeader strong { font-size: 15px; }
+.bstLegend span { display: inline-flex; align-items: center; gap: 6px; color: #d7e2dd; font-size: 12px; }
 
-.metricChildrenGrid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px; padding-top: 16px;
+.bstLegend i, .bstMatrix th i {
+  flex: 0 0 auto; display: inline-block; width: 9px; height: 9px; border-radius: 3px;
 }
 
-.metricChild {
-  min-width: 0; padding: 16px; border: 1px solid rgba(255,255,255,.13);
-  border-radius: 12px; color: white; text-align: center;
-  background: rgba(255,255,255,.045);
+.bstBreakdownBody {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 20px; align-items: start;
 }
 
-.metricChild:hover { border-color: var(--lime); background: rgba(255,255,255,.08); }
+.bstRows { display: grid; gap: 8px; }
 
-.metricChild > strong {
-  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 12px;
+.bstRow { padding: 12px; border: 1px solid transparent; border-radius: 12px; background: rgba(255,255,255,.045); }
+
+.bstRow:hover { border-color: rgba(217,255,114,.35); }
+
+.bstRow.active { border-color: var(--lime); background: rgba(255,255,255,.09); }
+
+.bstBreakdown .bstRowSelect {
+  width: 100%; padding: 0 0 9px; border: 0; display: flex; flex-wrap: wrap;
+  justify-content: space-between; align-items: baseline; gap: 2px 10px;
+  text-align: left; background: transparent;
 }
 
-.miniProgress { display: grid; justify-items: center; gap: 5px; margin-top: 12px; }
+.bstRowSelect strong { font-size: 13px; }
 
-.miniDonut {
-  width: 82px; height: 82px; padding: 9px; border-radius: 50%;
+.bstRowSelect span { font-size: 13px; font-weight: 700; }
+
+.bstRowSelect small { margin-left: 8px; color: #b9cbc4; font-size: 11px; font-weight: 500; }
+
+.bstBar { display: flex; gap: 2px; height: 26px; }
+
+.bstBreakdown .bstBar button {
+  flex: 1 1 0; min-width: 4px; padding: 0; border: 0; border-radius: 4px;
+  color: #0b1f18; font-size: 11px; font-weight: 800; white-space: nowrap;
 }
 
-.miniDonut > div {
-  width: 100%; height: 100%; border-radius: 50%;
-  display: grid; place-items: center; color: white; background: #123f31;
-  font-size: 13px; font-weight: 800;
+.bstBar button:hover { filter: brightness(1.12); }
+
+.bstMatrix { min-width: 0; padding: 14px; border-radius: 12px; background: rgba(255,255,255,.045); }
+
+.bstMatrixTitle { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+
+.bstMatrixTitle strong { font-size: 15px; }
+
+.bstMatrixTitle p { margin: 4px 0 0; color: #c2d0cb; font-size: 13px; }
+
+.bstMatrixTitle p b { color: white; }
+
+.bstBreakdown .bstOpenAll {
+  flex: 0 0 auto; padding: 7px 11px; border: 1px solid rgba(217,255,114,.45);
+  border-radius: 8px; color: var(--lime); background: transparent; font-size: 12px;
 }
 
-.miniProgress > span { margin-top: 3px; color: #d7e2dd; font-size: 10px; font-weight: 750; }
+.bstOpenAll:hover { background: rgba(217,255,114,.12); }
 
-.miniProgress > small { color: #9fb8ae; font-size: 9px; }
+.bstMatrixScroll { margin-top: 12px; overflow-x: auto; }
+
+.bstMatrix table { width: 100%; border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; }
+
+.bstMatrix th { padding: 6px 8px; color: #c2d0cb; font-size: 11px; font-weight: 600; text-align: center; white-space: nowrap; }
+
+.bstMatrix thead th i { margin-right: 5px; }
+
+.bstMatrix tr > th:first-child { text-align: left; }
+
+.bstMatrix tbody th { color: white; font-size: 12px; }
+
+.bstMatrix td { padding: 0; border-radius: 5px; text-align: center; font-size: 13px; }
+
+.bstMatrix td button { width: 100%; padding: 6px 8px; border: 0; border-radius: 5px; background: transparent; }
+
+.bstMatrix td button:hover { background: rgba(255,255,255,.16); }
+
+.bstMatrix td b { display: block; font-size: 13px; }
+
+.bstMatrix td small { color: #d7e2dd; font-size: 10px; }
+
+.bstMatrix .bstSum { border-left: 1px solid rgba(255,255,255,.2); }
+
+.bstMatrix tfoot th, .bstMatrix tfoot td { border-top: 1px solid rgba(255,255,255,.2); border-radius: 0; }
+
+.bstMatrix .bstStageDone { color: #c2d0cb; font-size: 12px; white-space: nowrap; }
+
+.bstEmptyCell { color: #7f9c90; }
+
+.bstAllDone { margin: 22px 0 10px; color: #d7e2dd; font-size: 13px; text-align: center; }
+
+.bstFootnote { margin: 14px 0 0; color: #b9cbc4; font-size: 11px; line-height: 1.55; }
 
 @media (max-width: 1100px) {
   .progressPanel { flex-direction: column; align-items: flex-start; }
-  .metricChildrenGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bstBreakdownBody { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 820px) {
   .progressGrid { grid-template-columns: 1fr; }
-  .metricChildren {
-    position: static; display: none; width: 100%; margin-top: 12px;
-  }
-  .metricChildren::before { display: none; }
-  .metricHoverGroup:hover .metricChildren,
-  .metricHoverGroup:focus-within .metricChildren { display: block; }
-  .metricChildrenGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bstBreakdownHeader { flex-direction: column; align-items: flex-start; }
 }

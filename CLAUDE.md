@@ -96,16 +96,28 @@ Task bắt đầu trước kỳ nhưng kiểm duyệt/hoàn thành trong kỳ **
 sản lượng (Video/Graphic) hay tỷ lệ đúng hạn. Báo cáo carry-in thành khối riêng, chỉ đếm số
 task, ghi rõ trong phần phương pháp. Số chính dùng `startedInWindow` / `started`.
 
-### Số phút dự kiến: luật +10 phút (chốt 30/10/2026)
-Số phút gốc lấy từ **1.7 Định Mức**. Một automation của Base (người sửa hiện là "Base Assistant",
-không có trong `+workflow-list`) tự cộng +10 phút vào task mới. Luật đúng theo user:
-- **Edit video: +10** (thời gian setup).
-- **Viết Content: +10** (lên ý tưởng).
-- **Graphic: +10.** Với ảnh, phần +10 nằm ở khâu Graphic.
-- **Edit ảnh (Lookbook, 3D, Branding, Manơcanh…): KHÔNG +10**, vì đây chỉ là bước trung gian.
-  Automation vẫn cộng nhầm cho khâu này, nên phải đưa về đúng 1.7 sau khi tạo (`bst_tasks.py fix-minutes`).
-- Quay, Chụp: đúng 1.7, không cộng.
-- **Viết Caption: luôn 15 phút**, mọi định dạng (user chốt 31/10/2026, đã đưa toàn bộ 113 task về 15).
+### Số phút dự kiến: đúng 1.7, bỏ luật +10 (chốt 19/11/2026)
+Số phút lấy **đúng theo 1.7 Định Mức** cho mọi khâu. Giai đoạn hỗ trợ +10 đã qua: user tắt workflow
+"TASK | Xóa phút dự kiến khi Sai Số Phút = True" (`wkfQvTLy7iqwiRk9`) trên UI ngày 19/11/2026. Dù tên là
+"xoá", đây chính là luồng cộng +10 (chạy sau khi "TASK | Gán cờ Sai Số Phút…" `wkfsd7rsdQOfH0EK` bật cờ True
+cho Edit video / Graphic / Content; workflow gắn cờ vẫn bật, chỉ gắn cờ). Task tạo trước 19/11 vẫn giữ +10 cũ,
+không sửa ngược. Không còn cần `bst_tasks.py fix-minutes`.
+- Luật cũ (30/10–19/11/2026): Edit video, Viết Content, Graphic +10; Edit ảnh, Quay, Chụp không cộng.
+- **Viết Caption: luôn 5 phút**, mọi định dạng (user chốt 19/11/2026, thay mức 15 phút chốt 31/10). Đã đưa
+  toàn bộ 180 task về 5 và cột `Thời Gian Viết Caption` ở 1.7 Định Mức về 5. Workflow 4.4.1 (20/11) và 4.4.2
+  (28/11, bước "06.1 Ảnh POST" và "07.4 Video Sales") đều đã về 5 qua API.
+- **Sửa 4.4.1 / 4.4.2 qua `+workflow-update` được**. Từ 28/11/2026 mọi bước tạo task ở cả hai workflow lấy
+  Format Type bằng FindRecordAction (tìm dòng 1.7 theo `Tên Định Dạng`, khớp từng ký tự — "Video Tripod " có
+  dấu cách cuối), nên PUT không còn làm mất gì. **Không chọn cứng link trên UI nữa**: link chọn cứng đọc qua API
+  ra `[]`, PUT sẽ xoá. Trước khi PUT vẫn quét các ô `[]` trong field_values; nếu có thì báo user trước khi ghi.
+  Quy trình: sao lưu GET vào `excel/backup/` → PUT → diff với bản cũ.
+  Order Lại định dạng **Banner** = nhánh 8 của 4.4.1, chỉ 1 task Graphic 30 phút.
+  **Ấn phẩm Event** (28/11/2026), 1.7 có dòng "Video Event" và "Ảnh Event":
+  - Video (2.4 "Video Ấn Phẩm Event", 2.5 "Ấn Phẩm Event"; cùng option id): Content 20 → Caption 5 → Quay 30 → Edit 60.
+  - Ảnh ("Ảnh Ấn Phẩm Event"): Chụp 30 → Graphic 30.
+  - Nhánh 9–10 ở 4.4.1, 10–11 ở 4.4.2; Format Type lấy bằng FindRecordAction.
+  - Order Lại Event **không cần mã SP** (khai trương, year end party…): trigger 4.4.1 có nhóm OR thứ hai
+    "Đã Khởi Tạo + Định Dạng chứa Event". Workflow D-7 vẫn đòi mã SP → order Event không mã phải khởi tạo tay.
 
 ### Nền Tảng (task BST)
 Luật đầy đủ ở `docs/quy-trinh-tao-task-bst.md` mục 5a, code ở `platforms_for()` trong script.

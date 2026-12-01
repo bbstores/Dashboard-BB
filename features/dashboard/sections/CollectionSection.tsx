@@ -1,5 +1,5 @@
 import type { DashboardStats } from "../analytics/calculateDashboardStats";
-import { CollectionChildrenPanel } from "../components/CollectionPanel";
+import { CollectionBreakdownPanel } from "../components/CollectionBreakdownPanel";
 import { HelpButton } from "../components/HelpButton";
 import { ProgressDonut } from "../components/ProgressDonut";
 import { dashboardHelp } from "../help/helpContent";
@@ -65,86 +65,64 @@ export function CollectionSection({
         {collectionMonth ? (
           <div className="collectionProgressArea">
             <div className="progressGrid">
-              <div className="metricHoverGroup tasks">
-                <ProgressDonut
-                  title="THEO SỐ TASK"
-                  done={viewModel.collection.taskDone}
-                  total={viewModel.collection.taskTotal}
-                  unit="task"
-                  onSelect={(scope) =>
-                    onOpenDetail({
-                      title:
-                        scope === "done"
-                          ? `Task Done · ${collectionMonth}`
-                          : scope === "remaining"
-                            ? `Task chưa Done · ${collectionMonth}`
-                            : `Tất cả task · ${collectionMonth}`,
-                      subtitle: "Tiến độ Bộ Sưu Tập theo số lượng task",
-                      tasks:
-                        scope === "done"
-                          ? viewModel.collectionDone
-                          : scope === "remaining"
-                            ? viewModel.collectionTasks.filter(
-                                (task) => !isCollectionDone(task),
-                              )
-                            : viewModel.collectionTasks,
-                    })
-                  }
-                />
-                <CollectionChildrenPanel
-                  month={collectionMonth}
-                  metric="tasks"
-                  rows={viewModel.childCollections}
-                  onSelect={(child) =>
-                    onOpenDetail({
-                      title: `${child.name} · Số task`,
-                      subtitle: "Các task thuộc BST con đã chọn",
-                      tasks: child.tasks,
-                    })
-                  }
-                />
-              </div>
-              <div className="metricHoverGroup minutes">
-                <ProgressDonut
-                  title="THEO TỔNG PHÚT"
-                  done={viewModel.collection.minuteDone}
-                  total={viewModel.collection.minuteTotal}
-                  unit="phút"
-                  onSelect={(scope) =>
-                    onOpenDetail({
-                      title:
-                        scope === "done"
-                          ? `Phút đã Done · ${collectionMonth}`
-                          : scope === "remaining"
-                            ? `Phút chưa Done · ${collectionMonth}`
-                            : `Tổng phút · ${collectionMonth}`,
-                      subtitle:
-                        "Danh sách task tạo nên tổng số phút dự kiến",
-                      tasks:
-                        scope === "done"
-                          ? viewModel.collectionDone
-                          : scope === "remaining"
-                            ? viewModel.collectionTasks.filter(
-                                (task) => !isCollectionDone(task),
-                              )
-                            : viewModel.collectionTasks,
-                    })
-                  }
-                />
-                <CollectionChildrenPanel
-                  month={collectionMonth}
-                  metric="minutes"
-                  rows={viewModel.childCollections}
-                  onSelect={(child) =>
-                    onOpenDetail({
-                      title: `${child.name} · Tổng phút`,
-                      subtitle: "Các task tạo nên số phút của BST con",
-                      tasks: child.tasks,
-                    })
-                  }
-                />
-              </div>
+              <ProgressDonut
+                title="THEO SỐ TASK"
+                done={viewModel.collection.taskDone}
+                total={viewModel.collection.taskTotal}
+                unit="task"
+                onSelect={(scope) =>
+                  onOpenDetail({
+                    title:
+                      scope === "done"
+                        ? `Task Done · ${collectionMonth}`
+                        : scope === "remaining"
+                          ? `Task chưa Done · ${collectionMonth}`
+                          : `Tất cả task · ${collectionMonth}`,
+                    subtitle: "Tiến độ Bộ Sưu Tập theo số lượng task",
+                    tasks:
+                      scope === "done"
+                        ? viewModel.collectionDone
+                        : scope === "remaining"
+                          ? viewModel.collectionTasks.filter(
+                              (task) => !isCollectionDone(task),
+                            )
+                          : viewModel.collectionTasks,
+                  })
+                }
+              />
+              <ProgressDonut
+                title="THEO TỔNG PHÚT"
+                done={viewModel.collection.minuteDone}
+                total={viewModel.collection.minuteTotal}
+                unit="phút"
+                onSelect={(scope) =>
+                  onOpenDetail({
+                    title:
+                      scope === "done"
+                        ? `Phút đã Done · ${collectionMonth}`
+                        : scope === "remaining"
+                          ? `Phút chưa Done · ${collectionMonth}`
+                          : `Tổng phút · ${collectionMonth}`,
+                    subtitle:
+                      "Danh sách task tạo nên tổng số phút dự kiến",
+                    tasks:
+                      scope === "done"
+                        ? viewModel.collectionDone
+                        : scope === "remaining"
+                          ? viewModel.collectionTasks.filter(
+                              (task) => !isCollectionDone(task),
+                            )
+                          : viewModel.collectionTasks,
+                  })
+                }
+              />
             </div>
+            <CollectionBreakdownPanel
+              month={collectionMonth}
+              tasks={viewModel.collectionTasks}
+              rows={viewModel.childCollections}
+              onOpenDetail={onOpenDetail}
+            />
           </div>
         ) : (
           <div className="selectPrompt">
