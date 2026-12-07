@@ -125,6 +125,12 @@ export function calculateSla(
   const overdueHandoffs = handoffEvaluations.filter(
     (row) => row.evaluation.code === "overdue",
   );
+  // Mẫu số của tỷ lệ đúng hạn: mọi task đã tới hạn bàn giao, kể cả task quá
+  // hạn chưa nộp. Chỉ chia cho task đã bàn giao thì kỳ có nhiều task chưa nộp
+  // vẫn ra 100%.
+  const dueForKpi = handoffEvaluations.filter((row) =>
+    ["onTime", "late", "overdue"].includes(row.evaluation.code),
+  );
   const lateHandoffs = handedForKpi
     .filter((row) => row.evaluation.code === "late")
     .map((row) => ({
@@ -135,11 +141,12 @@ export function calculateSla(
   return {
     handoffEvaluations,
     handedForKpi,
+    dueForKpi,
     onTimeHandoffs,
     overdueHandoffs,
     lateHandoffs,
-    handoffOnTimeRate: handedForKpi.length
-      ? (onTimeHandoffs.length / handedForKpi.length) * 100
+    handoffOnTimeRate: dueForKpi.length
+      ? (onTimeHandoffs.length / dueForKpi.length) * 100
       : 0,
     handoffLateP50: percentileOf(
       lateHandoffs.map((row) => row.minutes),

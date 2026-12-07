@@ -92,6 +92,11 @@ Media làm → **Trung Hiếu (Producer)** duyệt → cấp lead (**Thùy An, B
 - Các thống kê khác (chart theo ngày, năng lực media, backlog, thời gian duyệt) vẫn dùng
   Ngày Kiểm Duyệt.
 - Ngày Hoàn Thành Lần Đầu chỉ có từ khoảng 22/09/2026, chưa tin được.
+- **Tỷ lệ bàn giao đúng hạn** (chốt 07/12/2026) = đúng hạn ÷ task **đã tới hạn** bàn giao
+  (đúng hạn + trễ hạn + quá hạn chưa bàn giao). Không chia cho riêng task đã bàn giao: kỳ có
+  nhiều task chưa nộp sẽ ra 100%. Task chưa tới hạn không nằm trong mẫu số.
+- Mốc chấm quá hạn / tồn = cuối kỳ nhưng **không vượt quá thời điểm của dữ liệu** (giờ sửa đổi
+  của file Excel đã nạp, là proxy cho lúc xuất file; thiếu thì hôm nay). Code: `resolveReportingDate()`.
 
 ### Carry-in
 Task bắt đầu trước kỳ nhưng kiểm duyệt/hoàn thành trong kỳ **không được cộng** vào phút,

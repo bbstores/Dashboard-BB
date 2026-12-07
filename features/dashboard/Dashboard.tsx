@@ -133,6 +133,7 @@ export function Dashboard() {
                   taskByCode={analytics.taskByCode}
                   backlogDate={filters.appliedBacklogDate}
                   backlogTasks={analytics.backlogTasks}
+                  fileDate={workbook.data.fileModifiedAt}
                   onOpenDetail={dialogs.setDetail}
                 />
                 <section className="dashboardGrid">

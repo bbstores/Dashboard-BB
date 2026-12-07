@@ -185,12 +185,12 @@ function mediaDetail(
         })),
       };
     case "handoffOnTimeRate": {
-      const eligible = stats.sla.handedForKpi;
+      const eligible = stats.sla.dueForKpi;
       const onTime = stats.sla.onTimeHandoffs.length;
       return taskDetail(
         selection,
         eligible.map((row) => row.task),
-        `${formatNumber(onTime)}/${formatNumber(eligible.length)} task bàn giao đúng hạn`,
+        `${formatNumber(onTime)}/${formatNumber(eligible.length)} task đã tới hạn được bàn giao đúng hạn`,
       );
     }
     case "overallOnTimeRate": {

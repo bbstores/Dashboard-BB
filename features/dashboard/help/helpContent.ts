@@ -97,7 +97,7 @@ export function dashboardHelp(title: string): DashboardHelp {
     },
     "Tuân thủ ngày bàn giao": {
       purpose: "Đánh giá task có được chuyển sang kiểm duyệt trước hoặc đúng hạn bàn giao hay không.",
-      calculation: "Áp dụng từ 15/06/2026. Quay/Chụp có hạn 14:00 ngày thứ hai sau Ngày Bắt Đầu; nếu hạn rơi vào Chủ nhật hoặc ngày nghỉ lễ thì chuyển sang ngày làm việc kế tiếp. Công đoạn khác giữ hạn cuối Ngày Bắt Đầu. Mốc bàn giao là Ngày Bàn Giao Lần Đầu; task chưa có mốc này (trước 22/09/2026) dùng Ngày Kiểm Duyệt. Mẫu số chỉ gồm task đã bàn giao đủ dữ liệu; tử số là task bàn giao không vượt quá hạn. Mặc định chỉ tính task bắt đầu trong kỳ, carry-in không nằm trong tỷ lệ.",
+      calculation: "Áp dụng từ 15/06/2026. Quay/Chụp có hạn 14:00 ngày thứ hai sau Ngày Bắt Đầu; nếu hạn rơi vào Chủ nhật hoặc ngày nghỉ lễ thì chuyển sang ngày làm việc kế tiếp. Công đoạn khác giữ hạn cuối Ngày Bắt Đầu. Mốc bàn giao là Ngày Bàn Giao Lần Đầu; task chưa có mốc này (trước 22/09/2026) dùng Ngày Kiểm Duyệt. Mẫu số là task đã tới hạn bàn giao: đúng hạn + trễ hạn + quá hạn chưa bàn giao; tử số là task bàn giao không vượt quá hạn. Task chưa tới hạn tại mốc đánh giá không nằm trong mẫu số. Mốc đánh giá là cuối kỳ, không vượt quá thời điểm của dữ liệu. Mặc định chỉ tính task bắt đầu trong kỳ, carry-in không nằm trong tỷ lệ.",
       example: "Task Chụp bắt đầu 01/03 có hạn bàn giao 14:00 ngày 03/03. Bàn giao lần đầu lúc 14:00 là đúng hạn; 14:01 là trễ hạn. Bị trả về rồi nộp lại sau hạn vẫn giữ kết quả đúng hạn.",
       note: "Task chưa bàn giao không nằm trong mẫu số tỷ lệ đúng/trễ nhưng sẽ được phân loại quá hạn ngay khi mốc đánh giá vượt quá hạn bàn giao. Task Pending/Cancel và Archived không được tính.",
     },

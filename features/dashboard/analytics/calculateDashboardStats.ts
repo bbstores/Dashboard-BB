@@ -35,6 +35,30 @@ export type DashboardStatsFilters = {
   backlogDate: string;
 };
 
+/**
+ * Mốc đánh giá quá hạn và tồn: cuối kỳ, nhưng không vượt quá thời điểm của dữ
+ * liệu. File chỉ biết những gì xảy ra trước lúc xuất, nên chấm "quá hạn" tại
+ * một mốc muộn hơn sẽ đếm oan mọi task được bàn giao sau lúc xuất file.
+ * `dataDate` lấy theo thời điểm sửa đổi của file (proxy cho lúc xuất), thiếu
+ * thì dùng cuối ngày hôm nay.
+ */
+export function resolveReportingDate(
+  data: Pick<DashboardData, "fileModifiedAt">,
+  dateWindow: DateWindow,
+  now: Date = new Date(),
+) {
+  const today = endOfDay(now);
+  const dataDate =
+    data.fileModifiedAt && data.fileModifiedAt < today
+      ? data.fileModifiedAt
+      : today;
+  return {
+    dataDate,
+    reportingDate:
+      dateWindow.to && dateWindow.to < dataDate ? dateWindow.to : dataDate,
+  };
+}
+
 export function calculateDashboardStats(
   data: DashboardData,
   {
@@ -54,7 +78,7 @@ export function calculateDashboardStats(
     inputDate(backlogDate, true) ?? endOfDay(new Date());
   const { backlogTasks, attentionTasks: backlogAttentionTasks } =
     calculateBacklogBreakdown(data.tasks, backlogCutoff);
-  const reportingDate = dateWindow.to ?? endOfDay(new Date());
+  const { reportingDate, dataDate } = resolveReportingDate(data, dateWindow);
   // Chưa chọn tháng thì lấy tháng của kỳ báo cáo, để khối BST không trống.
   const selectedCollections = calculateCollections(
     data.tasks,
@@ -81,6 +105,7 @@ export function calculateDashboardStats(
   return {
     ...selection,
     reportingDate,
+    dataDate,
     ...staff,
     ...collections,
     collectionMonth: effectiveCollectionMonth,

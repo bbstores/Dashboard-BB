@@ -1,6 +1,8 @@
 import { useMemo } from "react";
-import { endOfDay } from "@/shared/date/dateUtils";
-import { calculateDashboardStats } from "../analytics/calculateDashboardStats";
+import {
+  calculateDashboardStats,
+  resolveReportingDate,
+} from "../analytics/calculateDashboardStats";
 import { calculateMediaCapacity } from "../analytics/calculateMediaCapacity";
 import type {
   DashboardData,
@@ -14,8 +16,8 @@ export function useDashboardStats(
   backlogDate: string,
 ) {
   const reportingDate = useMemo(
-    () => dateWindow.to ?? endOfDay(new Date()),
-    [dateWindow.to],
+    () => resolveReportingDate(data ?? {}, dateWindow).reportingDate,
+    [data, dateWindow],
   );
   const mediaCapacity = useMemo(
     () =>

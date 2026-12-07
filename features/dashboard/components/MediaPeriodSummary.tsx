@@ -2,6 +2,7 @@ import { inputDate } from "@/shared/date/dateUtils";
 import {
   formatDate,
   formatDateRange,
+  formatDateTime,
   formatNumber,
 } from "@/shared/formatting/format";
 import {
@@ -30,9 +31,12 @@ export function MediaPeriodSummary({
   taskByCode,
   backlogDate,
   backlogTasks,
+  fileDate,
   onOpenDetail,
 }: {
   viewModel: PeriodComparison;
+  /** Thời điểm sửa đổi của file dữ liệu, để giải thích mốc đánh giá khi kỳ vượt quá dữ liệu. */
+  fileDate?: Date;
   taskByCode: Map<string, Task>;
   /** Mốc task tồn độc lập với bộ lọc ngày; hiện kèm để không lẫn với tồn cuối kỳ. */
   backlogDate: string;
@@ -46,7 +50,16 @@ export function MediaPeriodSummary({
   const scope = `Task có Ngày Bắt Đầu trong ${current.window.hasFilter ? `kỳ ${range}` : "toàn bộ dữ liệu"}, đã loại Pending / Cancel và Archived`;
   const openTasks = (title: string, subtitle: string, tasks: Task[]) =>
     onOpenDetail({ title, subtitle, tasks });
-  const handed = current.onTimeHandoffs.length + current.lateHandoffs.length;
+  const due =
+    current.onTimeHandoffs.length +
+    current.lateHandoffs.length +
+    current.overdueHandoffs.length;
+  // Kỳ kéo dài quá thời điểm của dữ liệu: phần sau mốc này chưa thể chấm.
+  const periodBeyondData = Boolean(
+    current.window.to && current.window.to > current.asOf,
+  );
+  const asOfFromFile =
+    fileDate !== undefined && fileDate.getTime() === current.asOf.getTime();
   const asOfLabel = formatDate(current.asOf);
   const backlogDateLabel = formatDate(inputDate(backlogDate));
 
@@ -111,13 +124,26 @@ export function MediaPeriodSummary({
             objective:
               "Người đọc biết ngay sản lượng, mức đúng hạn, số lần bị trả và lượng tồn, kèm chênh lệch so với kỳ liền trước.",
             calculation:
-              "Task bắt đầu trong kỳ: Ngày Bắt Đầu nằm trong bộ lọc, loại Pending / Cancel và Archived. Ấn phẩm Video: công đoạn Edit có Format Type chứa video hoặc xào source. Ấn phẩm Graphic: công đoạn Graphic Design, Format Type không phải video. Bàn giao đúng hạn = task bàn giao lần đầu không quá hạn ÷ task đã bàn giao (đúng hạn + trễ hạn); task quá hạn chưa bàn giao được nêu riêng, không nằm trong mẫu số. Lần trả về: mỗi dòng sheet 2.9 có Thời Điểm trong kỳ là một lần, chỉ tính người trong luồng duyệt (Hiếu, lead, Kinh doanh) và dòng có Nguồn Trả = BOD. Tồn cuối kỳ: task nội bộ đã bắt đầu nhưng chưa kiểm duyệt tính đến cuối ngày cuối kỳ (cùng cách tính với đường Tồn cuối ngày). Kỳ trước là khoảng liền trước có cùng số ngày.",
+              "Task bắt đầu trong kỳ: Ngày Bắt Đầu nằm trong bộ lọc, loại Pending / Cancel và Archived. Ấn phẩm Video: công đoạn Edit có Format Type chứa video hoặc xào source. Ấn phẩm Graphic: công đoạn Graphic Design, Format Type không phải video. Bàn giao đúng hạn = task bàn giao lần đầu không quá hạn ÷ task đã tới hạn bàn giao (đúng hạn + trễ hạn + quá hạn chưa bàn giao). Task quá hạn chưa nộp nằm trong mẫu số nên tỷ lệ không đẹp lên nhờ task chưa nộp. Task chưa tới hạn tại mốc đánh giá không nằm trong mẫu số. Mốc đánh giá quá hạn và tồn là cuối kỳ, nhưng không vượt quá thời điểm của dữ liệu (thời điểm sửa đổi của file đã nạp, proxy cho lúc xuất file; thiếu thì là hôm nay). Lần trả về: mỗi dòng sheet 2.9 có Thời Điểm trong kỳ là một lần, chỉ tính người trong luồng duyệt (Hiếu, lead, Kinh doanh) và dòng có Nguồn Trả = BOD. Tồn cuối kỳ: task nội bộ đã bắt đầu nhưng chưa kiểm duyệt tính đến cuối ngày cuối kỳ (cùng cách tính với đường Tồn cuối ngày). Kỳ trước là khoảng liền trước có cùng số ngày.",
             example:
               "Lọc 23/11–29/11 thì kỳ trước là 16/11–22/11. Kỳ này 59 video, kỳ trước 50 → ▲ 9.",
-            note: "Carry-in (bắt đầu trước kỳ, bàn giao hoặc hoàn thành trong kỳ) chỉ đếm số task, không cộng vào bất kỳ số nào ở trên. Tỷ lệ đúng hạn của kỳ đang chạy có thể còn thay đổi khi các task chưa bàn giao được nộp.",
+            note: "Biểu đồ Tuân thủ hạn bàn giao ở mục 01 chia cho toàn bộ task bắt đầu trong kỳ, gồm cả task chưa tới hạn, nên phần trăm ở đó có thể thấp hơn tỷ lệ tại ô này. Carry-in (bắt đầu trước kỳ, bàn giao hoặc hoàn thành trong kỳ) chỉ đếm số task, không cộng vào bất kỳ số nào ở trên. Tỷ lệ đúng hạn của kỳ đang chạy có thể còn thay đổi khi các task chưa bàn giao được nộp.",
           }}
         />
       </header>
+
+      {periodBeyondData && (
+        <p className="summaryDataWarning" role="note">
+          <b>Kỳ chưa đủ dữ liệu.</b> Kỳ đang chọn kéo dài đến{" "}
+          {formatDate(current.window.to)}, nhưng dữ liệu chỉ tính đến{" "}
+          <b>{formatDateTime(current.asOf)}</b>{" "}
+          {asOfFromFile
+            ? "(thời điểm của file đã nạp — proxy cho lúc xuất file)"
+            : "(hôm nay)"}
+          . Quá hạn và tồn được chấm tại mốc này; task có hạn sau mốc được
+          xếp là chưa tới hạn chứ không bị tính quá hạn.
+        </p>
+      )}
 
       <div className="summaryTiles">
         <button
@@ -172,9 +198,10 @@ export function MediaPeriodSummary({
           type="button"
           className="summaryTile interactive"
           onClick={() =>
-            openTasks("Task đã bàn giao trong kỳ", scope, [
+            openTasks("Task đã tới hạn bàn giao", scope, [
               ...current.onTimeHandoffs,
               ...current.lateHandoffs,
+              ...current.overdueHandoffs,
             ])
           }
         >
@@ -191,10 +218,23 @@ export function MediaPeriodSummary({
             unit=" điểm"
           />
           <small>
-            {formatNumber(current.onTimeHandoffs.length)} / {formatNumber(handed)}{" "}
-            task đã bàn giao · chưa gồm{" "}
-            {formatNumber(current.overdueHandoffs.length)} quá hạn chưa bàn giao
+            {formatNumber(current.onTimeHandoffs.length)} / {formatNumber(due)}{" "}
+            task <b>đã tới hạn bàn giao</b>
+            {current.lateHandoffs.length > 0 &&
+              ` · ${formatNumber(current.lateHandoffs.length)} bàn giao trễ`}
           </small>
+          {current.overdueHandoffs.length > 0 && (
+            <em className="summaryCaveat">
+              Gồm <b>{formatNumber(current.overdueHandoffs.length)}</b> task
+              quá hạn chưa bàn giao
+            </em>
+          )}
+          {current.pendingHandoffs.length > 0 && (
+            <small>
+              {formatNumber(current.pendingHandoffs.length)} task chưa tới hạn
+              tại {formatDateTime(current.asOf)}, chưa chấm
+            </small>
+          )}
         </button>
         <button
           type="button"

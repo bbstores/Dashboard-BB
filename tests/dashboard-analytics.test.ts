@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { calculateDailyTaskChart } from "../features/dashboard/analytics/calculateDailyTaskChart";
-import { calculateDashboardStats } from "../features/dashboard/analytics/calculateDashboardStats";
+import {
+  calculateDashboardStats,
+  resolveReportingDate,
+} from "../features/dashboard/analytics/calculateDashboardStats";
 import { calculateCollectionBreakdown } from "../features/dashboard/analytics/calculateCollectionBreakdown";
 import { calculateCollections } from "../features/dashboard/analytics/calculateCollections";
 import {
@@ -375,7 +378,9 @@ test("calculates SLA and norm metrics without React", () => {
   assert.equal(stats.sla.handedForKpi.length, 1);
   assert.equal(stats.sla.onTimeHandoffs.length, 1);
   assert.equal(stats.sla.lateHandoffs.length, 0);
-  assert.equal(stats.sla.handoffOnTimeRate, 100);
+  // Mẫu số là task đã tới hạn: T1 đúng hạn + T3 quá hạn chưa bàn giao.
+  assert.equal(stats.sla.dueForKpi.length, 2);
+  assert.equal(stats.sla.handoffOnTimeRate, 50);
   assert.equal(stats.sla.cycleP50, 1);
   assert.equal(stats.sla.cycleP90, 12);
   assert.equal(stats.sla.normEligible, 2);
@@ -408,11 +413,13 @@ test("period summary keeps carry-in and stopped tasks out of headline numbers", 
     current.videoTasks.map((item) => item.code),
     ["T1"],
   );
-  assert.equal(current.handoffOnTimeRate, 100);
+  // T3 quá hạn chưa bàn giao vẫn nằm trong mẫu số: 1 đúng hạn / 2 đã tới hạn.
+  assert.equal(current.handoffOnTimeRate, 50);
   assert.deepEqual(
     current.overdueHandoffs.map((item) => item.code),
     ["T3"],
   );
+  assert.deepEqual(current.pendingHandoffs, []);
   assert.equal(current.returns.length, 1);
   assert.deepEqual(current.returnsBySource, {
     hieu: 1,
@@ -2624,4 +2631,61 @@ test("evaluates missed posts at the data file date, never later than today", () 
     postingEvaluationDate(undefined, now).getTime(),
     new Date(2026, 11, 7).getTime(),
   );
+});
+
+test("never judges overdue tasks later than the data file knows about", () => {
+  const now = new Date(2026, 11, 7, 10);
+  const window: DateWindow = {
+    from: new Date(2026, 10, 30),
+    to: new Date(2026, 11, 6, 23, 59, 59, 999),
+    hasFilter: true,
+  };
+  const exportedAt = new Date(2026, 11, 1, 13, 21);
+
+  // File xuất 01/12 mà kỳ kéo đến 06/12: chấm tại lúc xuất file.
+  assert.equal(
+    resolveReportingDate({ fileModifiedAt: exportedAt }, window, now)
+      .reportingDate.getTime(),
+    exportedAt.getTime(),
+  );
+  // Kỳ đã qua hết trước lúc xuất file: vẫn chấm tại cuối kỳ.
+  const pastWindow: DateWindow = {
+    ...window,
+    to: new Date(2026, 10, 30, 23, 59, 59, 999),
+  };
+  assert.equal(
+    resolveReportingDate({ fileModifiedAt: exportedAt }, pastWindow, now)
+      .reportingDate.getTime(),
+    pastWindow.to!.getTime(),
+  );
+  // Không biết ngày của file thì không chấm muộn hơn cuối ngày hôm nay.
+  const futureWindow: DateWindow = {
+    ...window,
+    to: new Date(2026, 11, 13, 23, 59, 59, 999),
+  };
+  assert.equal(
+    resolveReportingDate({}, futureWindow, now).reportingDate.getTime(),
+    new Date(2026, 11, 7, 23, 59, 59, 999).getTime(),
+  );
+
+  // Task bắt đầu 02/12, sau lúc xuất file: chưa tới hạn, không phải quá hạn.
+  const data: DashboardData = {
+    fileName: "stale-export.xlsx",
+    publications: [],
+    norms: [],
+    feedback: [],
+    tasks: [
+      task("AFTER-EXPORT", {
+        status: "To Do",
+        startDate: new Date(2026, 11, 2, 9),
+      }),
+    ],
+  };
+  const atPeriodEnd = calculatePeriodComparison(data, window, window.to!);
+  const atExport = calculatePeriodComparison(data, window, exportedAt);
+  assert.equal(atPeriodEnd.current.overdueHandoffs.length, 1);
+  assert.equal(atExport.current.overdueHandoffs.length, 0);
+  assert.equal(atExport.current.pendingHandoffs.length, 1);
+  assert.equal(atExport.current.handoffOnTimeRate, null);
+  assert.equal(atPeriodEnd.current.handoffOnTimeRate, 0);
 });

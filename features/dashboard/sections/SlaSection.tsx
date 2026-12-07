@@ -86,7 +86,7 @@ export function SlaSection({
           <>
             Bàn giao đúng hạn{" "}
             <b>
-              {sla.handedForKpi.length
+              {sla.dueForKpi.length
                 ? `${Math.round(sla.handoffOnTimeRate)}%`
                 : NO_SAMPLE}
             </b>{" "}
@@ -131,9 +131,13 @@ export function SlaSection({
           <div className="handoffKpis">
             <SlaMetricCard
               kicker="TỶ LỆ ĐÚNG HẠN"
-              title="Task đã bàn giao đủ dữ liệu"
-              value={`${Math.round(sla.handoffOnTimeRate)}%`}
-              note={`${formatNumber(sla.onTimeHandoffs.length)} / ${formatNumber(sla.handedForKpi.length)} task đã bàn giao · chưa gồm ${formatNumber(sla.overdueHandoffs.length)} task quá hạn chưa bàn giao`}
+              title="Trên task đã tới hạn bàn giao"
+              value={
+                sla.dueForKpi.length
+                  ? `${Math.round(sla.handoffOnTimeRate)}%`
+                  : NO_SAMPLE
+              }
+              note={`${formatNumber(sla.onTimeHandoffs.length)} / ${formatNumber(sla.dueForKpi.length)} task đã tới hạn · gồm ${formatNumber(sla.overdueHandoffs.length)} task quá hạn chưa bàn giao`}
               help={dashboardHelp("Tuân thủ ngày bàn giao")}
               onClick={() =>
                 onOpenDetail({

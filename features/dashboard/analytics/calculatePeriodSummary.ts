@@ -37,7 +37,12 @@ export type PeriodSummary = {
   onTimeHandoffs: Task[];
   lateHandoffs: Task[];
   overdueHandoffs: Task[];
-  /** null khi chưa có task nào bàn giao: không được hiện 0% như một kết quả. */
+  /** Chưa tới hạn bàn giao tại `asOf` (chưa bắt đầu hoặc đang trong hạn): chưa chấm được. */
+  pendingHandoffs: Task[];
+  /**
+   * Đúng hạn ÷ task đã tới hạn bàn giao (đúng hạn + trễ hạn + quá hạn chưa
+   * bàn giao). null khi chưa task nào tới hạn: không được hiện 0% như một kết quả.
+   */
   handoffOnTimeRate: number | null;
   returns: Feedback[];
   returnsBySource: Record<FeedbackReturnSource, number>;
@@ -87,13 +92,18 @@ function calculatePeriodSummary(
   const onTimeHandoffs: Task[] = [];
   const lateHandoffs: Task[] = [];
   const overdueHandoffs: Task[] = [];
+  const pendingHandoffs: Task[] = [];
   for (const task of startedTasks) {
     const { code } = evaluateHandoff(task, asOf);
     if (code === "onTime") onTimeHandoffs.push(task);
     else if (code === "late") lateHandoffs.push(task);
     else if (code === "overdue") overdueHandoffs.push(task);
+    else if (code === "ongoing" || code === "notStarted") {
+      pendingHandoffs.push(task);
+    }
   }
-  const handedCount = onTimeHandoffs.length + lateHandoffs.length;
+  const dueCount =
+    onTimeHandoffs.length + lateHandoffs.length + overdueHandoffs.length;
 
   const returnsBySource: Record<FeedbackReturnSource, number> = {
     hieu: 0,
@@ -119,8 +129,9 @@ function calculatePeriodSummary(
     onTimeHandoffs,
     lateHandoffs,
     overdueHandoffs,
-    handoffOnTimeRate: handedCount
-      ? (onTimeHandoffs.length / handedCount) * 100
+    pendingHandoffs,
+    handoffOnTimeRate: dueCount
+      ? (onTimeHandoffs.length / dueCount) * 100
       : null,
     returns,
     returnsBySource,
@@ -142,8 +153,13 @@ export function calculatePeriodComparison(
   const previousWindow = previousDateWindow(window);
   return {
     current: calculatePeriodSummary(data, window, asOf),
+    // Kỳ trước cũng không được chấm tại mốc muộn hơn thời điểm của dữ liệu.
     previous: previousWindow
-      ? calculatePeriodSummary(data, previousWindow, previousWindow.to!)
+      ? calculatePeriodSummary(
+          data,
+          previousWindow,
+          previousWindow.to! < asOf ? previousWindow.to! : asOf,
+        )
       : null,
   };
 }

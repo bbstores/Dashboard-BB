@@ -79,7 +79,7 @@ const COMPARISON_HELP: Record<string, DashboardHelp> = {
     title: "Tuân thủ SLA qua các kỳ",
     purpose: "Theo dõi tỷ lệ bàn giao và hoàn thành đúng hạn.",
     objective: "Đánh giá chất lượng tiến độ đang cải thiện hay suy giảm.",
-    calculation: "Bàn giao đúng hạn chia cho tổng task đã bàn giao đủ điều kiện KPI. Hoàn thành đúng hạn chia cho tổng task đã hoàn thành đủ điều kiện. Các nhóm không tính KPI không nằm trong mẫu số.",
+    calculation: "Bàn giao đúng hạn chia cho tổng task đã tới hạn bàn giao (đúng hạn + trễ hạn + quá hạn chưa bàn giao). Hoàn thành đúng hạn chia cho tổng task đã hoàn thành đủ điều kiện. Các nhóm không tính KPI không nằm trong mẫu số.",
     example: "Tỷ lệ bàn giao từ 82% lên 91% cho thấy khả năng bàn giao đúng ngày được cải thiện.",
   },
   "Điểm cần chú ý": {
