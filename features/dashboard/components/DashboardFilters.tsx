@@ -63,7 +63,12 @@ export function DashboardFilters({
     <section className="filterBar">
       <div className="filterIntro">
         <span className="chartKicker">
-          KỲ BÁO CÁO · {hasDateFilter ? "THEO NGÀY BẮT ĐẦU" : "TOÀN BỘ DỮ LIỆU"}
+          KỲ BÁO CÁO ·{" "}
+          {hasDateFilter
+            ? department === "business"
+              ? "THEO NGÀY ĐĂNG"
+              : "THEO NGÀY BẮT ĐẦU"
+            : "TOÀN BỘ DỮ LIỆU"}
         </span>
         <div className="filterPresets">
           {PERIOD_PRESETS.map((preset) => {

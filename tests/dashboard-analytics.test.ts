@@ -22,6 +22,8 @@ import {
   calculatePublicationStats,
   publicationBelongsToPlatform,
   taskPlatformNames,
+  calculateMissedPosts,
+  postingEvaluationDate,
 } from "../features/dashboard/analytics/calculatePublicationStats";
 import {
   calculateReportComparison,
@@ -2552,4 +2554,74 @@ test("calculates total Media load and its four-period moving average", () => {
     [null, null, null, 250, 350],
   );
   assert.equal(result.totalReference.p50Minutes, 300);
+});
+
+test("counts posts whose posting day has passed without the posted tick, per platform", () => {
+  const post = (
+    id: string,
+    platform: string,
+    day: number,
+    posted: boolean,
+    shopeeSelected = false,
+  ): PublicationPost => ({
+    id,
+    scheduledAt: new Date(2026, 10, day, 20),
+    platform,
+    posted,
+    shopeeSelected,
+    postType: "Video",
+    title: id,
+    bookTaskCode: "",
+  });
+  const posts = [
+    post("FB-POSTED", "Facebook", 23, true),
+    post("FB-MISSED", "Facebook", 24, false),
+    // Bài của chính ngày mốc chưa bị tính là không đăng.
+    post("FB-TODAY", "Facebook", 26, false),
+    post("FB-EARLY-TICK", "Facebook", 27, true),
+    // Bài TikTok tích Shopee nằm ở cả hai dòng nhưng chỉ đếm một lần ở tổng.
+    post("TT-SHOPEE-MISSED", "TikTok", 25, false, true),
+    post("NO-SOCIAL", "Không Đăng Social", 23, false),
+    { ...post("NO-DATE", "Facebook", 23, false), scheduledAt: null },
+  ];
+
+  const summary = calculateMissedPosts(posts, new Date(2026, 10, 26, 15));
+
+  assert.deepEqual(
+    summary.missed.map((item) => item.id),
+    ["FB-MISSED", "TT-SHOPEE-MISSED"],
+  );
+  assert.equal(summary.scheduled, 5);
+  assert.equal(summary.due, 3);
+  assert.equal(summary.posted, 2);
+  assert.equal(summary.upcoming, 1);
+  assert.equal(summary.excludedNoSocial, 1);
+  assert.equal(summary.lastDueDate.getDate(), 25);
+  const byPlatform = Object.fromEntries(
+    summary.rows.map((row) => [
+      row.platform,
+      [row.scheduled, row.due, row.posted, row.missed.length, row.upcoming],
+    ]),
+  );
+  assert.deepEqual(byPlatform, {
+    Facebook: [4, 2, 2, 1, 1],
+    TikTok: [1, 1, 0, 1, 0],
+    Shopee: [1, 1, 0, 1, 0],
+  });
+});
+
+test("evaluates missed posts at the data file date, never later than today", () => {
+  const now = new Date(2026, 11, 7, 10);
+  assert.equal(
+    postingEvaluationDate(new Date(2026, 11, 1, 16, 30), now).getTime(),
+    new Date(2026, 11, 1).getTime(),
+  );
+  assert.equal(
+    postingEvaluationDate(new Date(2026, 11, 9), now).getTime(),
+    new Date(2026, 11, 7).getTime(),
+  );
+  assert.equal(
+    postingEvaluationDate(undefined, now).getTime(),
+    new Date(2026, 11, 7).getTime(),
+  );
 });

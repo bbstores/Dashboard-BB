@@ -22,6 +22,7 @@ export type ParsedDashboardWorkbook = {
 export async function parseDashboardWorkbook(
   buffer: ArrayBuffer,
   fileName: string,
+  fileModifiedAt?: number,
 ): Promise<ParsedDashboardWorkbook> {
   const ExcelJS = (await import("exceljs")).default;
   const workbook = new ExcelJS.Workbook();
@@ -65,6 +66,7 @@ export async function parseDashboardWorkbook(
       shootSheet,
     }),
     fileName,
+    ...(fileModifiedAt ? { fileModifiedAt: new Date(fileModifiedAt) } : {}),
   };
   return { data, holidayKeys };
 }
@@ -75,6 +77,7 @@ export async function readDashboardWorkbook(
   const { data, holidayKeys } = await parseDashboardWorkbook(
     await file.arrayBuffer(),
     file.name,
+    file.lastModified,
   );
   // Ngày nghỉ phải được nạp trước khi tính bất kỳ hạn SLA nào.
   registerHolidays(holidayKeys);

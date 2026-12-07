@@ -1,19 +1,22 @@
 import { useMemo, useState } from "react";
-import { calculatePublicationDailyRows, calculatePublicationStats, calculatePostingNormDailyTarget, publicationBelongsToPlatform } from "../analytics/calculatePublicationStats";
-import type { ClassifiedPublication, PublicationNormPerformance, PublicationSource } from "../analytics/calculatePublicationStats";
+import { calculatePreviousPostingPeriod, calculatePublicationDailyRows, calculatePublicationStats, calculatePostingNormDailyTarget, postingEvaluationDate, publicationBelongsToPlatform } from "../analytics/calculatePublicationStats";
+import type { ClassifiedPublication, MissedPostPlatformRow, PublicationNormPerformance, PublicationSource } from "../analytics/calculatePublicationStats";
 import { calculateCollectionPosting } from "../analytics/calculateCollectionPosting";
 import type { CollectionPostingScope } from "../analytics/calculateCollectionPosting";
 import { PieChart } from "../components/PieChart";
 import { HelpButton } from "../components/HelpButton";
+import { SectionHeader } from "../components/SectionHeader";
+import { SummaryDelta } from "../components/SummaryDelta";
 import type { DateWindow, DetailView, PublicationPost, PostingNorm, Task } from "../model/types";
-import { formatDate, formatNumber, formatPercent } from "@/shared/formatting/format";
-import { dateKey } from "@/shared/date/dateUtils";
+import { formatDate, formatDateRange, formatNumber, formatPercent } from "@/shared/formatting/format";
+import { addDays, calendarDaysBetween, dateKey, inputDate } from "@/shared/date/dateUtils";
 import { publicationSourceLabels, sourceFromChartLabel, publicationEvidence, formatNormValue } from "./posting/postingShared";
 import { PostingKpi } from "./posting/PostingKpi";
 import { MediaPostingResponseChart } from "./posting/MediaPostingResponseChart";
 import { PlatformMixChart } from "./posting/PlatformMixChart";
 import { PostingDailyLineChart } from "./posting/PostingDailyLineChart";
 import { CollectionPostingPanel } from "./posting/CollectionPostingPanel";
+import { MissedPostsChart } from "./posting/MissedPostsChart";
 
 
 // Retained temporarily while the combined posting panel replaces this layout.
@@ -150,14 +153,27 @@ export function PostingSection({
   publications,
   postingNorms = [],
   dateWindow,
+  dataDate,
   onOpenDetail,
 }: {
   tasks: Task[];
   publications: PublicationPost[];
   postingNorms?: PostingNorm[];
   dateWindow: DateWindow;
+  /** Thời điểm của file dữ liệu; làm mốc xét bài không đăng. */
+  dataDate?: Date;
   onOpenDetail: (detail: DetailView) => void;
 }) {
+  const defaultAsOf = useMemo(
+    () => postingEvaluationDate(dataDate),
+    [dataDate],
+  );
+  // Ngày cuối cùng bị xét do người dùng tự chọn; trống thì theo ngày của file.
+  const [lastDueOverride, setLastDueOverride] = useState("");
+  const asOf = useMemo(() => {
+    const picked = inputDate(lastDueOverride);
+    return picked ? addDays(picked, 1) : defaultAsOf;
+  }, [lastDueOverride, defaultAsOf]);
   const stats = useMemo(
     () =>
       calculatePublicationStats(
@@ -165,9 +181,21 @@ export function PostingSection({
         publications,
         dateWindow,
         postingNorms,
+        asOf,
       ),
-    [tasks, publications, dateWindow, postingNorms],
+    [tasks, publications, dateWindow, postingNorms, asOf],
   );
+  const previous = useMemo(
+    () =>
+      calculatePreviousPostingPeriod(tasks, publications, dateWindow, asOf),
+    [tasks, publications, dateWindow, asOf],
+  );
+  const missed = stats.missedPosts;
+  // Kỳ còn ngày chưa bị xét thì số bài không đăng chưa đủ để so với kỳ trước.
+  const periodFullyDue = !dateWindow.to || dateWindow.to < missed.asOf;
+  const rangeLabel = dateWindow.hasFilter
+    ? formatDateRange(dateWindow.from, dateWindow.to)
+    : "Toàn bộ dữ liệu";
   const [collectionScope, setCollectionScope] =
     useState<CollectionPostingScope>("video");
   const [collectionMonth, setCollectionMonth] = useState("");
@@ -232,6 +260,23 @@ export function PostingSection({
       publicationEvidence: publicationEvidence(items),
       publicationEvidenceLabel: "Phân loại",
     });
+  const openMissedEvidence = (row?: MissedPostPlatformRow) => {
+    const posts = new Set(row ? row.missed : missed.missed);
+    onOpenDetail({
+      title: row
+        ? `Bài không đăng · ${row.platform}`
+        : "Bài không đăng trong kỳ",
+      subtitle: `Ngày Đăng đã qua (xét đến hết ${formatDate(missed.lastDueDate)}) nhưng ô Đã Đăng chưa tích`,
+      publicationEvidence: stats.classifiedPosts
+        .filter((item) => posts.has(item.post))
+        .map((item) => ({
+          post: item.post,
+          task: item.task,
+          reason: `Quá Ngày Đăng ${formatNumber(calendarDaysBetween(item.post.scheduledAt, missed.asOf) ?? 0)} ngày · chưa tích Đã Đăng`,
+        })),
+      publicationEvidenceLabel: "Tình trạng",
+    });
+  };
   const openPlatformEvidence = (
     platform: string,
     source?: PublicationSource,
@@ -256,15 +301,17 @@ export function PostingSection({
 
   return (
     <section className="postingSection fullWidth groupProduction">
-      <div className="postingHeader">
+      <div className="postingHeader" id="kd-tom-tat">
         <div>
-          <span className="chartKicker">KINH DOANH · ĐĂNG BÀI</span>
-          <h2>Điều phối ấn phẩm & lịch đăng</h2>
+          <span className="chartKicker">TÓM TẮT KỲ · THEO NGÀY ĐĂNG</span>
+          <h2>{rangeLabel}</h2>
           <p>
-            Bài đăng đếm theo từng dòng và từng nền tảng; ấn phẩm chưa
-            lên lịch đếm theo task thành phẩm cuối, trừ task có Nền Tảng
-            là Không Đăng Social. Toàn bộ task Pending / Cancel và các
-            dòng Đăng Bài liên kết đều được loại khỏi báo cáo.
+            Số chính đếm theo <b>dòng 2.7 Đăng Bài có Ngày Đăng trong kỳ</b>,
+            mỗi dòng một nền tảng là một bài. Đã loại dòng liên kết với
+            task Pending / Cancel và task có Nền Tảng là Không Đăng Social.{" "}
+            {previous
+              ? `Kỳ so sánh: ${formatDateRange(previous.window.from, previous.window.to)} (cùng số ngày, liền trước).`
+              : "Chọn đủ Từ ngày và Đến ngày để so với kỳ liền trước."}
           </p>
         </div>
       </div>
@@ -273,12 +320,69 @@ export function PostingSection({
         <PostingKpi
           label="Tổng bài trong kỳ"
           value={stats.total}
-          note={`${formatNumber(stats.posted)} bài đã đăng`}
+          delta={
+            <SummaryDelta
+              current={stats.total}
+              previous={previous?.total}
+              polarity="neutral"
+            />
+          }
+          note={`${formatNumber(stats.posted)} bài đã đăng · ${formatPercent(stats.posted, stats.total)}`}
           onClick={() =>
             openPublicationEvidence(
               "Tổng bài trong kỳ",
               "Toàn bộ dòng bài đăng trong khoảng ngày đang lọc",
               stats.classifiedPosts,
+            )
+          }
+        />
+        <PostingKpi
+          label="Bài không đăng"
+          value={missed.missed.length}
+          variant={missed.missed.length ? "warning" : ""}
+          delta={
+            periodFullyDue ? (
+              <SummaryDelta
+                current={missed.missed.length}
+                previous={previous?.missed}
+                polarity="lowerIsBetter"
+              />
+            ) : (
+              <em className="summaryDelta flat">
+                Kỳ chưa qua hết nên chưa so với kỳ trước
+              </em>
+            )
+          }
+          note={
+            missed.due
+              ? `Qua ngày, chưa tích Đã Đăng · ${formatPercent(missed.missed.length, missed.due)} của ${formatNumber(missed.due)} bài đã qua ngày (xét đến hết ${formatDate(missed.lastDueDate)})`
+              : `Chưa có bài nào qua ngày (xét đến hết ${formatDate(missed.lastDueDate)})`
+          }
+          onClick={() => openMissedEvidence()}
+        />
+        <PostingKpi
+          label="Đạt định mức đăng"
+          value={stats.mediaPostingResponse.postingAttainment}
+          valueText={
+            stats.mediaPostingResponse.expectedPosts
+              ? `${formatNormValue(stats.mediaPostingResponse.postingAttainment)}%`
+              : "—"
+          }
+          note={
+            stats.mediaPostingResponse.expectedPosts
+              ? `${formatNumber(stats.mediaPostingResponse.postedPosts)} bài đã đăng / ${formatNormValue(stats.mediaPostingResponse.expectedPosts)} bài định mức · ${formatNumber(stats.mediaPostingResponse.fixedChannelCount)} kênh có định mức`
+              : "Cần chọn khoảng ngày và có bảng Định Mức Đăng Bài để quy đổi"
+          }
+        />
+        <PostingKpi
+          label="Bài đã đăng dùng Media"
+          value={stats.postedMedia}
+          note={`${formatNumber(stats.postedVideo)} bài video · ${formatNumber(stats.postedGraphic)} bài hình · từ ${formatNumber(stats.uniquePostedMediaTasks)} task gốc`}
+          onClick={() =>
+            openPublicationEvidence(
+              "Bài đã đăng dùng Media",
+              "Các dòng trong khoảng ngày đang lọc có Đã Đăng và sử dụng ấn phẩm Video hoặc Hình ảnh",
+              stats.postedMediaEvidence,
             )
           }
         />
@@ -296,21 +400,131 @@ export function PostingSection({
             )
           }
         />
-        <PostingKpi
-          label="Bài đã đăng dùng Media"
-          value={stats.postedMedia}
-          note={`${formatNumber(stats.postedVideo)} bài video · ${formatNumber(stats.postedGraphic)} bài hình · từ ${formatNumber(stats.uniquePostedMediaTasks)} task gốc`}
-          onClick={() =>
-            openPublicationEvidence(
-              "Bài đã đăng dùng Media",
-              "Các dòng trong khoảng ngày đang lọc có Đã Đăng và sử dụng ấn phẩm Video hoặc Hình ảnh",
-              stats.postedMediaEvidence,
-            )
-          }
-        />
+      </div>
+
+      <SectionHeader
+        id="kd-ket-qua"
+        number="01"
+        kicker="KẾT QUẢ ĐĂNG"
+        title="Bài không đăng, định mức & nhịp đăng theo ngày"
+        className="postingGroupHeader"
+      />
+      <MissedPostsChart
+        summary={missed}
+        defaultLastDueDate={addDays(defaultAsOf, -1)}
+        isDefaultDate={!lastDueOverride}
+        onLastDueDateChange={setLastDueOverride}
+        onSelect={openMissedEvidence}
+      />
+
+      <MediaPostingResponseChart
+        performance={stats.mediaPostingResponse}
+        onOpenDetail={onOpenDetail}
+      />
+
+      <PostingDailyLineChart
+        rows={filteredDailyRows}
+        dailyNormTarget={dailyNormTarget}
+        platforms={dailyPlatformOptions}
+        selectedPlatforms={selectedDailyPlatforms}
+        onSelectedPlatformsChange={setSelectedDailyPlatforms}
+        onSelect={(date, series) => {
+          const selected = dailyClassifiedPosts.filter(
+            (item) =>
+              (series === "total" || item.post.posted) &&
+              (!date ||
+                (item.post.scheduledAt &&
+                  dateKey(item.post.scheduledAt) ===
+                    dateKey(date))),
+          );
+          openPublicationEvidence(
+            `${series === "posted" ? "Đã đăng" : "Tổng bài"}${
+              date ? ` ngày ${formatDate(date)}` : " trong kỳ"
+            }`,
+            date
+              ? series === "posted"
+                ? "Các dòng bài đăng trong ngày đã được đánh dấu Đã Đăng"
+                : "Toàn bộ dòng bài đăng được lên lịch trong ngày"
+              : series === "posted"
+                ? "Các dòng bài đăng trong khoảng ngày lọc đã được đánh dấu Đã Đăng"
+                : "Toàn bộ dòng bài đăng trong khoảng ngày đang lọc",
+            selected,
+          );
+        }}
+      />
+
+      <SectionHeader
+        id="kd-nguon-bai"
+        number="02"
+        kicker="NGUỒN BÀI"
+        title="Reup, bài dùng Media & cơ cấu theo kênh"
+        className="postingGroupHeader"
+      />
+      <div className="postingOverviewGrid">
         <PieChart
           compact
+          className="postingSourceMix"
+          kicker="BÀI CÓ NGÀY ĐĂNG TRONG KỲ"
+          title="Nguồn bài đăng"
+          data={stats.postMix}
+          totalLabel="Bài đăng"
+          onSelect={(label) => {
+            const source = sourceFromChartLabel(label);
+            openPublicationEvidence(
+              label,
+              "Các dòng bài đăng tạo nên lát biểu đồ trong khoảng ngày đang lọc",
+              stats.classifiedPosts.filter(
+                (item) => item.source === source,
+              ),
+            );
+          }}
+          help={{
+            title: "Nguồn bài đăng",
+            purpose:
+              "Phân biệt bài reup và bài sử dụng ấn phẩm media trong khoảng ngày lọc.",
+            objective:
+              "Cho biết tỷ trọng nội dung tái sử dụng so với sản xuất mới, đồng thời tách media video và hình ảnh.",
+            calculation:
+              "Loại task Pending / Cancel và dòng Đăng Bài liên kết với chúng trước khi tính. Book Task trống là Reup. Book Task nối tới task Edit có Format Type chứa Video hoặc Xào Source là Media Video; nối tới task Graphic Design không thuộc hai nhóm trên là Media Hình ảnh. Mỗi dòng đăng ở một nền tảng được tính là một bài.",
+            example:
+              "Một video có hai dòng Facebook và TikTok sẽ đóng góp hai bài Media Video.",
+            note:
+              "Book Task không khớp quy tắc ấn phẩm cuối được đưa vào Chưa xác định để tổng luôn đối soát được.",
+          }}
+        />
+        <PlatformMixChart
+          rows={stats.platformRows}
+          onSelect={openPlatformEvidence}
+        />
+      </div>
+
+      <SectionHeader
+        id="kd-bst"
+        number="03"
+        kicker="BỘ SƯU TẬP"
+        title="Media giao bao nhiêu, Digital đã đăng bao nhiêu"
+        className="postingGroupHeader"
+      />
+      <CollectionPostingPanel
+        performance={collectionPosting}
+        scope={collectionScope}
+        onScopeChange={setCollectionScope}
+        collectionMonth={collectionMonth}
+        onCollectionMonthChange={setCollectionMonth}
+        onOpenDetail={onOpenDetail}
+      />
+
+      <SectionHeader
+        id="kd-an-pham"
+        number="04"
+        kicker="ẤN PHẨM CHỜ ĐĂNG"
+        title="Ấn phẩm Media đã có nhưng chưa được lên lịch"
+        className="postingGroupHeader"
+      />
+      <div className="postingAssetPair">
+        <PieChart
           className="postingUnscheduledBreakdown"
+          kicker="TOÀN BỘ DỮ LIỆU · KHÔNG THEO BỘ LỌC NGÀY"
           title="Ấn phẩm chưa lên lịch"
           data={stats.unscheduledBreakdown}
           totalLabel="Task"
@@ -359,101 +573,13 @@ export function PostingSection({
               "Bốn lát loại trừ nhau và luôn cộng đúng bằng tổng ở giữa donut.",
           }}
         />
-        <PostingKpi
-          label="Dữ liệu cần kiểm tra · Không Đăng Social"
-          value={stats.noSocialPostDetails.length}
-          note="Có dòng Đăng Bài liên kết sai quy tắc"
-          variant="warning"
-          onClick={() =>
-            onOpenDetail({
-              title:
-                "Dữ liệu cần kiểm tra · Không Đăng Social",
-              subtitle:
-                "Dòng Đăng Bài có Book Task liên kết tới task được đánh dấu Không Đăng Social",
-              publicationEvidence: stats.noSocialPostDetails,
-              publicationEvidenceLabel: "Lý do kiểm tra",
-            })
-          }
-        />
-      </div>
-
-      <MediaPostingResponseChart
-        performance={stats.mediaPostingResponse}
-        onOpenDetail={onOpenDetail}
-      />
-
-      <div className="postingOverviewGrid">
-        <PieChart
-          className="postingSourceMix"
-          title="Nguồn bài đăng"
-          data={stats.postMix}
-          totalLabel="Bài đăng"
-          onSelect={(label) => {
-            const source = sourceFromChartLabel(label);
-            openPublicationEvidence(
-              label,
-              "Các dòng bài đăng tạo nên lát biểu đồ trong khoảng ngày đang lọc",
-              stats.classifiedPosts.filter(
-                (item) => item.source === source,
-              ),
-            );
-          }}
-          help={{
-            title: "Nguồn bài đăng",
-            purpose:
-              "Phân biệt bài reup và bài sử dụng ấn phẩm media trong khoảng ngày lọc.",
-            objective:
-              "Cho biết tỷ trọng nội dung tái sử dụng so với sản xuất mới, đồng thời tách media video và hình ảnh.",
-            calculation:
-              "Loại task Pending / Cancel và dòng Đăng Bài liên kết với chúng trước khi tính. Book Task trống là Reup. Book Task nối tới task Edit có Format Type chứa Video hoặc Xào Source là Media Video; nối tới task Graphic Design không thuộc hai nhóm trên là Media Hình ảnh. Mỗi dòng đăng ở một nền tảng được tính là một bài.",
-            example:
-              "Một video có hai dòng Facebook và TikTok sẽ đóng góp hai bài Media Video.",
-            note:
-              "Book Task không khớp quy tắc ấn phẩm cuối được đưa vào Chưa xác định để tổng luôn đối soát được.",
-          }}
-        />
-        <PieChart
-          className="postingPlatformMix"
-          title="Bài đăng theo nền tảng"
-          data={stats.platformRows.map((row) => ({
-            label: row.label,
-            value: row.total,
-          }))}
-          totalLabel="Bài đăng"
-          onSelect={openPlatformEvidence}
-          help={{
-            title: "Bài đăng theo nền tảng",
-            purpose:
-              "Cho biết tỷ trọng bài đăng của từng nền tảng trong khoảng ngày đang lọc.",
-            objective:
-              "Giúp so sánh nhanh khối lượng phân phối nội dung giữa các kênh.",
-            calculation:
-              "Sau khi loại các dòng liên kết với task Pending / Cancel, mỗi dòng ở bảng 2.7 Đăng Bài được tính là một bài cho Nền Tảng của dòng đó. Các nền tảng có tên giống nhau được cộng lại.",
-            example:
-              "Một task có hai dòng Facebook và TikTok sẽ đóng góp một bài cho mỗi lát nền tảng.",
-            note:
-              "Nhấn từng lát hoặc chú thích để mở bảng dẫn chứng.",
-          }}
-        />
-      </div>
-
-      <PlatformMixChart
-        rows={stats.platformRows}
-        onSelect={openPlatformEvidence}
-      />
-
-      <CollectionPostingPanel
-        performance={collectionPosting}
-        scope={collectionScope}
-        onScopeChange={setCollectionScope}
-        collectionMonth={collectionMonth}
-        onCollectionMonthChange={setCollectionMonth}
-        onOpenDetail={onOpenDetail}
-      />
-
-      <div className="postingAssetStatusGrid">
         <PieChart
           className="postingAssetStatus"
+          kicker={
+            dateWindow.hasFilter
+              ? "TASK ẤN PHẨM CÓ NGÀY BẮT ĐẦU TRONG KỲ"
+              : "TOÀN BỘ TASK ẤN PHẨM"
+          }
           title="Tình trạng lên lịch ấn phẩm"
           data={stats.assetScheduleMix}
           totalLabel="Task ấn phẩm"
@@ -508,58 +634,56 @@ export function PostingSection({
         />
       </div>
 
-      {stats.unknown > 0 && (
-        <button
-          type="button"
-          className="postingDataAlert interactive"
+      <div className="postingDataChecks" id="kd-du-lieu">
+        <div>
+          <span className="chartKicker">KIỂM TRA DỮ LIỆU</span>
+          <p>
+            Hai mục dưới mô tả lỗi nhập liệu ở bảng 2.7, không phải kết quả
+            của kỳ.
+          </p>
+        </div>
+        <PostingKpi
+          label="Dữ liệu cần kiểm tra · Không Đăng Social"
+          value={stats.noSocialPostDetails.length}
+          note={
+            stats.noSocialPostDetails.length
+              ? "Có dòng Đăng Bài liên kết sai quy tắc"
+              : "Không có dòng Đăng Bài nào liên kết sai quy tắc"
+          }
+          variant={stats.noSocialPostDetails.length ? "warning" : ""}
           onClick={() =>
             onOpenDetail({
-              title: "Bài đăng cần kiểm tra dữ liệu",
+              title:
+                "Dữ liệu cần kiểm tra · Không Đăng Social",
               subtitle:
-                "Book Task có giá trị nhưng task liên kết chưa khớp quy tắc phân loại ấn phẩm cuối",
-              publicationEvidence: stats.unknownPostDetails,
+                "Dòng Đăng Bài có Book Task liên kết tới task được đánh dấu Không Đăng Social",
+              publicationEvidence: stats.noSocialPostDetails,
+              publicationEvidenceLabel: "Lý do kiểm tra",
             })
           }
-        >
-          <strong>{formatNumber(stats.unknown)} bài cần kiểm tra dữ liệu</strong>
-          <span>
-            Có Book Task nhưng task liên kết không khớp quy tắc
-            Video/Xào Source–Edit hoặc Hình ảnh–Graphic Design.
-          </span>
-          <small>Nhấn để xem dẫn chứng</small>
-        </button>
-      )}
-
-      <PostingDailyLineChart
-        rows={filteredDailyRows}
-        dailyNormTarget={dailyNormTarget}
-        platforms={dailyPlatformOptions}
-        selectedPlatforms={selectedDailyPlatforms}
-        onSelectedPlatformsChange={setSelectedDailyPlatforms}
-        onSelect={(date, series) => {
-          const selected = dailyClassifiedPosts.filter(
-            (item) =>
-              (series === "total" || item.post.posted) &&
-              (!date ||
-                (item.post.scheduledAt &&
-                  dateKey(item.post.scheduledAt) ===
-                    dateKey(date))),
-          );
-          openPublicationEvidence(
-            `${series === "posted" ? "Đã đăng" : "Tổng bài"}${
-              date ? ` ngày ${formatDate(date)}` : " trong kỳ"
-            }`,
-            date
-              ? series === "posted"
-                ? "Các dòng bài đăng trong ngày đã được đánh dấu Đã Đăng"
-                : "Toàn bộ dòng bài đăng được lên lịch trong ngày"
-              : series === "posted"
-                ? "Các dòng bài đăng trong khoảng ngày lọc đã được đánh dấu Đã Đăng"
-                : "Toàn bộ dòng bài đăng trong khoảng ngày đang lọc",
-            selected,
-          );
-        }}
-      />
+        />
+        {stats.unknown > 0 && (
+          <button
+            type="button"
+            className="postingDataAlert interactive"
+            onClick={() =>
+              onOpenDetail({
+                title: "Bài đăng cần kiểm tra dữ liệu",
+                subtitle:
+                  "Book Task có giá trị nhưng task liên kết chưa khớp quy tắc phân loại ấn phẩm cuối",
+                publicationEvidence: stats.unknownPostDetails,
+              })
+            }
+          >
+            <strong>{formatNumber(stats.unknown)} bài cần kiểm tra dữ liệu</strong>
+            <span>
+              Có Book Task nhưng task liên kết không khớp quy tắc
+              Video/Xào Source–Edit hoặc Hình ảnh–Graphic Design.
+            </span>
+            <small>Nhấn để xem dẫn chứng</small>
+          </button>
+        )}
+      </div>
     </section>
   );
 }

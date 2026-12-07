@@ -30,7 +30,7 @@ import type { PostingNorm, ReportDepartment, SavedReport } from "./model/types";
 import { useSavedReports } from "./saved-reports/useSavedReports";
 import { CollectionSection } from "./sections/CollectionSection";
 import { MediaCapacitySection } from "./sections/MediaCapacitySection";
-import { MEDIA_SECTIONS } from "./sections/mediaSections";
+import { BUSINESS_SECTIONS, MEDIA_SECTIONS } from "./sections/mediaSections";
 import { OverviewSection } from "./sections/OverviewSection";
 import { PeopleSection } from "./sections/PeopleSection";
 import { PostingSection } from "./sections/PostingSection";
@@ -119,7 +119,7 @@ export function Dashboard() {
               hasDateFilter={Boolean(filters.dateFrom || filters.dateTo)}
               department={dialogs.dashboardDepartment}
               showBacklogDate={dialogs.dashboardDepartment === "media"}
-              sections={dialogs.dashboardDepartment === "media" ? MEDIA_SECTIONS : undefined}
+              sections={dialogs.dashboardDepartment === "media" ? MEDIA_SECTIONS : BUSINESS_SECTIONS}
               onDateFromChange={filters.setDateFrom}
               onDateToChange={filters.setDateTo}
               onBacklogDateChange={filters.setBacklogDate}
@@ -249,6 +249,7 @@ export function Dashboard() {
                   publications={workbook.data.publications}
                   postingNorms={workbook.data.postingNorms ?? NO_POSTING_NORMS}
                   dateWindow={filters.dateWindow}
+                  dataDate={workbook.data.fileModifiedAt}
                   onOpenDetail={dialogs.setDetail}
                 />
               </section>

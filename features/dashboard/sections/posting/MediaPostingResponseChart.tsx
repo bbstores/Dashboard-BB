@@ -94,7 +94,7 @@ export function MediaPostingResponseChart({
           <em>{performance.flexibleChannelCount} kênh theo ấn phẩm</em>
         </span>
         <span>
-          <small>ĐÃ ĐĂNG</small>
+          <small>ĐÃ ĐĂNG · KÊNH CÓ ĐỊNH MỨC</small>
           <strong>{formatNumber(performance.postedPosts)}</strong>
           <em>{formatNormValue(performance.postingAttainment)}% định mức kỳ</em>
         </span>

@@ -5,8 +5,12 @@ import { HelpButton } from "../../components/HelpButton";
 import type { DetailView, PublicationPost } from "../../model/types";
 import { formatNumber } from "@/shared/formatting/format";
 
+const rateFormat = new Intl.NumberFormat("vi-VN", {
+  maximumFractionDigits: 1,
+});
+
 function formatRate(value: number | null) {
-  return value === null ? "—" : `${value.toFixed(1)}%`;
+  return value === null ? "—" : `${rateFormat.format(value)}%`;
 }
 
 function rate(part: number, whole: number) {

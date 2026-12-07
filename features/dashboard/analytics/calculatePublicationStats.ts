@@ -7,6 +7,8 @@ import { calculatePostingNormPerformance } from "./publication/normPerformance";
 import { OLD_ASSET_CUTOFF, calculatePublicationSupplyPerformance } from "./publication/supplyPerformance";
 import { calculateMediaPostingResponsePerformance } from "./publication/mediaResponse";
 import { calculatePublicationDailyRows } from "./publication/daily";
+import { calculateMissedPosts } from "./publication/missedPosts";
+import { previousDateWindow } from "./calculatePeriodSummary";
 
 // API công khai giữ nguyên đường import cũ; phần cài đặt nằm trong publication/.
 export type {
@@ -26,6 +28,14 @@ export {
   calculatePostingNormDailyTarget,
   calculatePublicationDailyRows,
 } from "./publication/daily";
+export type {
+  MissedPostPlatformRow,
+  MissedPostSummary,
+} from "./publication/missedPosts";
+export {
+  calculateMissedPosts,
+  postingEvaluationDate,
+} from "./publication/missedPosts";
 
 
 function classifyPublicationSource(
@@ -104,11 +114,34 @@ export function selectEligiblePosts(
   };
 }
 
+/**
+ * Số bài của kỳ liền trước cùng số ngày, để đặt cạnh số kỳ này. Cùng một mốc
+ * `asOf` nên mọi bài của kỳ trước đều đã tới hạn.
+ */
+export function calculatePreviousPostingPeriod(
+  tasks: Task[],
+  publications: PublicationPost[],
+  dateWindow: DateWindow,
+  asOf: Date,
+) {
+  const window = previousDateWindow(dateWindow);
+  if (!window) return null;
+  const { posts } = selectEligiblePosts(tasks, publications, window);
+  return {
+    window,
+    total: posts.length,
+    posted: posts.filter((post) => post.posted).length,
+    missed: calculateMissedPosts(posts, asOf).missed.length,
+  };
+}
+
 export function calculatePublicationStats(
   tasks: Task[],
   publications: PublicationPost[],
   dateWindow: DateWindow,
   postingNorms: PostingNorm[] = [],
+  /** Mốc xét bài không đăng; mặc định hôm nay. */
+  asOf: Date = new Date(),
 ) {
   const pendingCancelTasks = tasks.filter(isPendingCancelTask);
   const pendingCancelTaskCodes = new Set(
@@ -425,5 +458,6 @@ export function calculatePublicationStats(
     normPerformance,
     mediaPostingResponse,
     supplyPerformance,
+    missedPosts: calculateMissedPosts(filteredPosts, asOf),
   };
 }

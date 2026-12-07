@@ -15,7 +15,11 @@ scope.addEventListener("message", async (event: MessageEvent<File>) => {
   try {
     response = {
       ok: true,
-      result: await parseDashboardWorkbook(await file.arrayBuffer(), file.name),
+      result: await parseDashboardWorkbook(
+        await file.arrayBuffer(),
+        file.name,
+        file.lastModified,
+      ),
     };
   } catch (reason) {
     response = {

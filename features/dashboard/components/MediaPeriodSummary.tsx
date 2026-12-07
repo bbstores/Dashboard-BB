@@ -11,8 +11,7 @@ import {
 } from "../analytics/calculatePeriodSummary";
 import type { DateWindow, DetailView, Task } from "../model/types";
 import { HelpButton } from "./HelpButton";
-
-type Polarity = "higherIsBetter" | "lowerIsBetter" | "neutral";
+import { SummaryDelta } from "./SummaryDelta";
 
 function shortDate(value: Date) {
   return `${String(value.getDate()).padStart(2, "0")}/${String(value.getMonth() + 1).padStart(2, "0")}`;
@@ -25,37 +24,6 @@ function windowLabel(window: DateWindow) {
 }
 
 const decimal = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
-
-function Delta({
-  current,
-  previous,
-  polarity,
-  unit = "",
-}: {
-  current: number | null;
-  previous: number | null | undefined;
-  polarity: Polarity;
-  unit?: string;
-}) {
-  if (previous === undefined) return null;
-  if (current === null || previous === null) {
-    return <em className="summaryDelta flat">Kỳ trước: chưa có mẫu</em>;
-  }
-  const diff = current - previous;
-  const tone =
-    diff === 0 || polarity === "neutral"
-      ? "flat"
-      : (diff > 0) === (polarity === "higherIsBetter")
-        ? "good"
-        : "bad";
-  const arrow = diff > 0 ? "▲" : diff < 0 ? "▼" : "=";
-  return (
-    <em className={`summaryDelta ${tone}`}>
-      {arrow} {decimal.format(Math.abs(diff))}
-      {unit} <span>so với kỳ trước ({decimal.format(previous)}{unit ? "%" : ""})</span>
-    </em>
-  );
-}
 
 export function MediaPeriodSummary({
   viewModel,
@@ -161,7 +129,7 @@ export function MediaPeriodSummary({
         >
           <span>Task bắt đầu trong kỳ</span>
           <strong>{formatNumber(current.startedTasks.length)}</strong>
-          <Delta
+          <SummaryDelta
             current={current.startedTasks.length}
             previous={prev((item) => item.startedTasks.length)}
             polarity="neutral"
@@ -177,7 +145,7 @@ export function MediaPeriodSummary({
         >
           <span>Ấn phẩm Video</span>
           <strong>{formatNumber(current.videoTasks.length)}</strong>
-          <Delta
+          <SummaryDelta
             current={current.videoTasks.length}
             previous={prev((item) => item.videoTasks.length)}
             polarity="neutral"
@@ -193,7 +161,7 @@ export function MediaPeriodSummary({
         >
           <span>Ấn phẩm Graphic</span>
           <strong>{formatNumber(current.graphicTasks.length)}</strong>
-          <Delta
+          <SummaryDelta
             current={current.graphicTasks.length}
             previous={prev((item) => item.graphicTasks.length)}
             polarity="neutral"
@@ -216,7 +184,7 @@ export function MediaPeriodSummary({
               ? "—"
               : `${decimal.format(current.handoffOnTimeRate)}%`}
           </strong>
-          <Delta
+          <SummaryDelta
             current={current.handoffOnTimeRate}
             previous={prev((item) => item.handoffOnTimeRate)}
             polarity="higherIsBetter"
@@ -245,7 +213,7 @@ export function MediaPeriodSummary({
         >
           <span>Lần trả về</span>
           <strong>{formatNumber(current.returns.length)}</strong>
-          <Delta
+          <SummaryDelta
             current={current.returns.length}
             previous={prev((item) => item.returns.length)}
             polarity="lowerIsBetter"
@@ -272,7 +240,7 @@ export function MediaPeriodSummary({
           >
             <strong>{formatNumber(current.endBacklogTasks.length)}</strong>
           </button>
-          <Delta
+          <SummaryDelta
             current={current.endBacklogTasks.length}
             previous={prev((item) => item.endBacklogTasks.length)}
             polarity="lowerIsBetter"

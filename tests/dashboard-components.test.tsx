@@ -1373,7 +1373,8 @@ test("posting section shows source mix and counts multi-platform posts independe
   assert.ok(screen.getAllByText("Media · Video").length >= 1);
   assert.ok(screen.getAllByText("Facebook").length >= 1);
   assert.ok(screen.getAllByText("TikTok").length >= 1);
-  assert.ok(screen.getByText("Bài đăng theo nền tảng"));
+  assert.ok(screen.getByText("Bài không đăng theo nền tảng"));
+  assert.equal(screen.queryByText("Bài đăng theo nền tảng"), null);
   assert.ok(
     screen.getByText("Hiệu quả đăng bài và mức đáp ứng Media"),
   );
@@ -1582,7 +1583,7 @@ test("posting section shows source mix and counts multi-platform posts independe
 
   fireEvent.click(
     screen.getByRole("button", {
-      name: "Lát biểu đồ TikTok: 1 Bài đăng",
+      name: "TikTok · Tất cả: 1 bài",
     }),
   );
   assert.deepEqual(

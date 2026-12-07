@@ -115,7 +115,7 @@
 .postingHeader p,
 .postingChartNote {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
   margin: 8px 0 0;
 }
@@ -150,7 +150,7 @@
 }
 .postingKpiCard > span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -162,7 +162,7 @@
 }
 .postingKpiCard > small {
   color: var(--green);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   margin-top: 7px;
 }
@@ -260,7 +260,7 @@
 }
 .postingMediaResponseHeadline small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .07em;
 }
@@ -281,7 +281,7 @@
 }
 .postingMediaResponseHeadline em {
   color: var(--green);
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 700;
   line-height: 1.45;
@@ -317,7 +317,7 @@
 .postingMediaResponseBar > span {
   align-self: center;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   padding-left: 14px;
 }
 .postingMediaResponseLegend {
@@ -330,7 +330,7 @@
   align-items: center;
   color: var(--muted);
   display: flex;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
   gap: 6px;
 }
@@ -356,7 +356,7 @@
 .postingMediaResponsePlatformHeader {
   background: rgba(23, 79, 61, .08);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -366,7 +366,7 @@
   border: 0;
   border-top: 1px solid rgba(23, 79, 61, .09);
   color: inherit;
-  font-size: 11px;
+  font-size: 12px;
   text-align: left;
   width: 100%;
 }
@@ -396,11 +396,11 @@
   min-width: 0;
 }
 .postingCombinedMetric > strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 .postingCombinedMetric > small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -428,7 +428,7 @@
 }
 .postingMediaResponseProgress em {
   color: var(--green);
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 850;
   text-align: right;
@@ -439,7 +439,7 @@
   justify-items: end;
 }
 .postingMediaResponseProgress > span strong {
-  font-size: 10px;
+  font-size: 12px;
 }
 .postingSupplyPanel {
   background:
@@ -474,7 +474,7 @@
 }
 .postingSupplyHeadline small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .07em;
 }
@@ -491,7 +491,7 @@
 .postingSupplyHeadline .primary strong { color: var(--lime); }
 .postingSupplyHeadline em {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
   font-style: normal;
 }
 .postingSupplyBars {
@@ -515,10 +515,10 @@
   gap: 8px;
   justify-content: space-between;
 }
-.postingSupplyBarRow > span strong { font-size: 10px; }
+.postingSupplyBarRow > span strong { font-size: 12px; }
 .postingSupplyBarRow > span small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .postingSupplyBarRow > i {
@@ -574,7 +574,7 @@
   align-items: center;
   color: var(--muted);
   display: flex;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 750;
   gap: 5px;
 }
@@ -601,7 +601,7 @@
 .postingSupplyPlatformHeader {
   background: rgba(23, 79, 61, .06);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -623,7 +623,7 @@
 }
 .postingSupplyPlatformRow > strong,
 .postingSupplyPlatformRow > span {
-  font-size: 9px;
+  font-size: 12px;
 }
 .postingSupplyPlatformRow > span:last-child {
   align-items: center;
@@ -644,7 +644,7 @@
 }
 .postingSupplyPlatformRow em {
   color: var(--green);
-  font-size: 8px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 850;
 }
@@ -675,7 +675,7 @@
 .postingSupplyDiagnosis .excess.active { background: rgba(217, 255, 114, .28); }
 .postingSupplyDiagnosis small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .06em;
 }
@@ -685,7 +685,7 @@
 }
 .postingSupplyDiagnosis em {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
   font-style: normal;
 }
 .postingSupplyLegacy {
@@ -714,7 +714,7 @@
 }
 .postingSupplyLegacy small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .06em;
 }
@@ -724,7 +724,7 @@
 }
 .postingSupplyLegacy em {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
   font-style: normal;
   text-align: right;
 }
@@ -741,7 +741,7 @@
   color: var(--red);
   cursor: pointer;
   font: inherit;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 800;
   padding: 7px 10px;
 }
@@ -774,7 +774,7 @@
 }
 .postingNormSummary small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -787,7 +787,7 @@
 }
 .postingNormSummary em {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
   font-style: normal;
 }
 .postingNormTable {
@@ -807,7 +807,7 @@
 }
 .postingNormTableHeader {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .07em;
   padding: 0 12px 8px;
@@ -843,7 +843,7 @@
 }
 .postingNormRow > span,
 .postingNormRow > strong {
-  font-size: 10px;
+  font-size: 12px;
 }
 .postingNormPlatform {
   display: grid;
@@ -851,7 +851,7 @@
   min-width: 0;
 }
 .postingNormPlatform strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 .postingNormPlatform small {
   color: var(--muted);
@@ -898,7 +898,7 @@
 }
 .postingNormProgress em {
   color: var(--green);
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 800;
   text-align: right;
@@ -928,7 +928,7 @@
 }
 .postingLegend span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   gap: 6px;
 }
@@ -1004,7 +1004,7 @@
 }
 .postingPlatformColumn > span {
   color: var(--ink);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   left: 50%;
   position: absolute;
@@ -1032,7 +1032,7 @@
 }
 .postingPlatformTotal > span {
   display: -webkit-box;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   line-height: 1.25;
   overflow: hidden;
@@ -1041,7 +1041,7 @@
 }
 .postingPlatformTotal > strong {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 .postingPlatformTotal:hover,
 .postingPlatformTotal:focus-visible {
@@ -1073,15 +1073,15 @@
 }
 .postingDataAlert strong {
   color: var(--red);
-  font-size: 11px;
+  font-size: 12px;
 }
 .postingDataAlert span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .postingDataAlert small {
   color: var(--red);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   margin-left: auto;
   white-space: nowrap;
@@ -1114,7 +1114,7 @@
   cursor: pointer;
   display: flex;
   font: inherit;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
   gap: 5px;
   padding: 6px 9px;
@@ -1132,7 +1132,7 @@
 }
 .postingPlatformFilterSummary {
   color: var(--green);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
 }
 .postingDailySvg {
@@ -1147,7 +1147,7 @@
 }
 .postingAxisText {
   fill: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
 }
 .postingTrend {
@@ -1204,7 +1204,7 @@
   stroke-width: 4;
 }
 .postingTrendValue {
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 850;
   paint-order: stroke;
   pointer-events: none;
@@ -1318,7 +1318,7 @@
   border: 0;
   border-radius: 99px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
   padding: 5px 11px;
 }
@@ -1337,7 +1337,7 @@
 }
 .postingCollectionSummary small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
 }
 .postingCollectionSummary strong {
@@ -1349,7 +1349,7 @@
 .postingCollectionSummary button.met strong { color: var(--green-2); }
 .postingCollectionSummary em {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
 }
 .postingCollectionTable {
@@ -1367,7 +1367,7 @@
 }
 .postingCollectionHeader {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -1381,13 +1381,13 @@
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 9px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .postingCollectionRow.below { border-left: 3px solid #d46b5f; }
 .postingCollectionRow.near { border-left: 3px solid #e2b15b; }
 .postingCollectionRow.met { border-left: 3px solid var(--green-2); }
 .postingCollectionPlatform {
-  font-size: 11px;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1396,7 +1396,7 @@
   background: none;
   border: 0;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 0;
 }
@@ -1426,13 +1426,13 @@
 .postingCollectionRow.below .postingCollectionRate > i > b { background: #d46b5f; }
 .postingCollectionRow.near .postingCollectionRate > i > b { background: #e2b15b; }
 .postingCollectionRate em {
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 800;
   text-align: right;
 }
 .postingCollectionShare {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .postingCollectionWarning {
@@ -1440,7 +1440,7 @@
   border: 1px solid rgba(243, 181, 98, .5);
   border-radius: 9px;
   color: var(--ink);
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 12px;
   padding: 8px 11px;
   text-align: left;
@@ -1461,7 +1461,7 @@
 }
 .postingCollectionMonth > span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
 }
 .postingCollectionMonth select {
@@ -1469,7 +1469,7 @@
   border-radius: 99px;
   background: var(--card);
   color: var(--ink);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   padding: 4px 9px;
 }
@@ -1492,7 +1492,7 @@
 .postingCollectionFormula {
   border-top: 1px dashed var(--line);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.45;
   margin: 0;
   padding-top: 6px;
@@ -1501,7 +1501,7 @@
   align-items: center;
   color: var(--ink);
   display: flex;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   gap: 6px;
 }
@@ -1510,7 +1510,7 @@
   border: 1px dashed var(--line);
   border-radius: 9px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
   margin: 0 0 12px;
   padding: 11px 13px;
@@ -1525,7 +1525,7 @@
   border: 0;
   border-top: 1px dashed var(--line);
   color: var(--green);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
   padding: 6px 0 0;
   text-align: left;
@@ -1542,7 +1542,7 @@
   background: rgba(23, 79, 61, .08);
   border-radius: 99px;
   color: var(--green);
-  font-size: 7.5px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 800;
   letter-spacing: .02em;
@@ -1579,7 +1579,7 @@
 }
 .postingFunnelStates span {
   color: var(--muted);
-  font-size: 7.5px;
+  font-size: 12px;
   font-weight: 700;
 }
 .postingFunnelStates .partial b { color: #c2701f; }
@@ -1596,4 +1596,146 @@
 }
 .postingCollectionWarnings .postingCollectionWarning {
   margin-top: 0;
+}
+
+/* ── Tab Kinh doanh: tóm tắt kỳ, mục đánh số và bài không đăng ─────────── */
+.postingHeader p b { color: var(--ink); }
+.postingHeader p { max-width: 880px; font-size: 13px; }
+.postingKpis { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.postingKpiCard {
+  align-content: start; gap: 6px; min-height: 168px;
+  grid-template-rows: auto auto auto 1fr;
+}
+.postingKpiCard > span {
+  font-size: 12px; font-weight: 750; letter-spacing: 0; text-transform: none;
+}
+.postingKpiCard > strong { margin-top: 2px; font-size: 38px; letter-spacing: -.045em; }
+.postingKpiCard > small {
+  align-self: end; margin-top: 4px; color: var(--muted);
+  font-weight: 500; line-height: 1.45;
+}
+.postingKpiCard.warning > strong { color: #b3402f; }
+.postingKpiCard.warning > small { color: var(--muted); }
+
+.postingSection .postingGroupHeader { margin-top: 30px; }
+.postingSection .postingGroupHeader + * { margin-top: 16px; }
+
+.postingMissedPanel {
+  min-width: 0; padding: 20px; border: 1px solid var(--line);
+  border-radius: 20px; background: rgba(251, 250, 245, .72);
+}
+.postingMissedPanel .postingSubchartTitle { align-items: flex-start; justify-content: space-between; gap: 16px; }
+.postingMissedHeadline {
+  margin: 16px 0 14px; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 12px 24px;
+}
+.postingMissedTotal {
+  padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px;
+  display: flex; align-items: center; gap: 12px;
+  color: inherit; background: white; text-align: left;
+}
+.postingMissedTotal:not(:disabled) { cursor: pointer; }
+.postingMissedTotal.hasMissed { border-color: rgba(212, 107, 95, .45); background: #fff3ee; }
+.postingMissedTotal strong { font-size: 34px; line-height: 1; letter-spacing: -.045em; }
+.postingMissedTotal.hasMissed strong { color: #b3402f; }
+.postingMissedTotal span { display: grid; gap: 2px; font-size: 13px; font-weight: 750; }
+.postingMissedTotal small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.postingLegend i.missedPosted,
+.postingMissedBar i.missedPosted { background: #174f3d; }
+.postingLegend i.missedMissed,
+.postingMissedBar i.missedMissed { background: #d46b5f; }
+.postingLegend i.missedUpcoming,
+.postingMissedBar i.missedUpcoming { background: #c4c9c0; }
+.postingMissedRows { display: grid; }
+.postingMissedRow {
+  width: 100%; padding: 9px 10px; border: 0; border-top: 1px solid var(--line);
+  display: grid; align-items: center; gap: 14px;
+  grid-template-columns: minmax(130px, 200px) minmax(0, 1fr) 64px minmax(150px, 190px);
+  color: inherit; background: transparent; font: inherit; text-align: left;
+}
+.postingMissedRow.header {
+  border-top: 0; padding-bottom: 6px; color: var(--muted);
+  font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+}
+.postingMissedRow.header > :nth-child(3) { text-align: right; }
+.postingMissedRow.interactive { cursor: pointer; border-radius: 0; }
+.postingMissedRow.interactive:hover,
+.postingMissedRow.interactive:focus-visible { background: #fff3ee; }
+.postingMissedPlatform {
+  overflow: hidden; font-size: 13px; font-weight: 750;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.postingMissedBar { display: flex; align-items: center; min-width: 0; height: 14px; }
+.postingMissedBar i { height: 100%; flex: 0 0 auto; }
+.postingMissedBar i:first-child { border-radius: 4px 0 0 4px; }
+.postingMissedBar em {
+  margin-left: 8px; color: var(--muted); font-size: 12px; font-style: normal;
+}
+.postingMissedRow > strong { font-size: 15px; text-align: right; color: var(--muted); }
+.postingMissedRow > strong.hasMissed { color: #b3402f; }
+.postingMissedRow > small { color: var(--muted); font-size: 12px; }
+.postingMissedPanel > .postingChartNote { margin-top: 14px; }
+
+.postingOverviewGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.postingOverviewGrid > .postingPlatformPanel { margin-top: 0; }
+.postingAssetPair {
+  display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.postingAssetPair > * { height: 100%; }
+.postingAssetPair .postingUnscheduledBreakdown { grid-column: auto; padding: 24px; }
+.postingAssetPair .postingUnscheduledBreakdown .chartTitle h3 { font-size: 20px; }
+.postingDataChecks {
+  margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line);
+  display: grid; align-items: stretch; gap: 14px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+}
+.postingDataChecks > div:first-child p {
+  margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5;
+}
+.postingDataChecks .postingKpiCard { min-height: 0; }
+.postingDataChecks .postingDataAlert { margin-top: 0; }
+@media (max-width: 1120px) {
+  .postingKpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .postingOverviewGrid,
+  .postingAssetPair,
+  .postingDataChecks { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .postingKpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .postingMissedRow {
+    gap: 6px 12px; grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .postingMissedRow.header { display: none; }
+  .postingMissedBar { grid-column: 1 / -1; grid-row: 2; }
+  .postingMissedRow > small { grid-column: 1 / -1; }
+}
+@media (max-width: 460px) {
+  .postingKpis { grid-template-columns: minmax(0, 1fr); }
+}
+.postingCollectionTools { flex: 0 0 auto; }
+.postingCollectionMonth > span,
+.postingScopeSwitch button { white-space: nowrap; }
+@media (max-width: 720px) {
+  .postingKpiCard { min-height: 0; }
+  .postingCollectionTools { flex: 1 1 auto; flex-wrap: wrap; }
+}
+.postingMissedAsOf {
+  margin-top: 14px; padding: 10px 14px; border: 1px dashed var(--line);
+  border-radius: 12px; display: flex; flex-wrap: wrap; align-items: center;
+  gap: 8px 16px; background: rgba(255, 255, 255, .55);
+}
+.postingMissedAsOf label {
+  display: flex; align-items: center; gap: 8px; color: var(--ink);
+  font-size: 12px; font-weight: 750; white-space: nowrap;
+}
+.postingMissedAsOf input {
+  height: 32px; padding: 0 9px; border: 1px solid var(--line);
+  border-radius: 8px; color: var(--ink); background: white; font-size: 12px;
+}
+.postingMissedAsOf p {
+  flex: 1 1 320px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5;
+}
+.postingMissedAsOf p button {
+  padding: 0; border: 0; color: var(--green); background: none;
+  font: inherit; font-weight: 750; text-decoration: underline; cursor: pointer;
 }

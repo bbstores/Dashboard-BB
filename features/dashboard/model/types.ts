@@ -158,6 +158,8 @@ export type DashboardData = {
   shootSessions?: ShootSession[];
   costs?: CostData;
   fileName: string;
+  /** Thời điểm sửa đổi của file đã nạp: proxy cho thời điểm xuất dữ liệu. */
+  fileModifiedAt?: Date;
 };
 
 export type DateWindow = {
