@@ -136,6 +136,13 @@ export function isPendingCancelTask(
   );
 }
 
+/** Pending / Cancel và Archived là hai trạng thái duy nhất bị loại khỏi sản lượng. */
+export function isStoppedTask(task: Pick<Task, "status">) {
+  return (
+    isPendingCancelTask(task) || normalizedKey(task.status) === "archived"
+  );
+}
+
 export function publicationSkipsBusinessApproval(task: Task) {
   const title = normalizedKey(task.title);
   const isInstagramTask =
@@ -180,6 +187,22 @@ export function normMinutesFor(task: Task, norms: Map<string, WorkNorm>) {
   if (stage === "graphic design") return norm.graphicMinutes || null;
   if (stage === "viết content") return norm.contentMinutes || null;
   return null;
+}
+
+/** Thứ tự cố định của các nhóm; biểu đồ luôn hiện đủ, kể cả nhóm bằng 0. */
+export const CYCLE_BUCKETS = [
+  "Hoàn thành cùng ngày",
+  "Sau 1 ngày",
+  "2–3 ngày",
+  "4–5 ngày",
+  "Trên 5 ngày",
+];
+export const AGING_BUCKETS = ["1 ngày", "2–3 ngày", "4–7 ngày", "Trên 7 ngày"];
+
+/** Xếp lại kết quả `groupCount` theo thứ tự nhóm cố định, bù 0 cho nhóm trống. */
+export function orderedBuckets(rows: PieDatum[], order: string[]): PieDatum[] {
+  const values = new Map(rows.map((row) => [row.label, row.value]));
+  return order.map((label) => ({ label, value: values.get(label) ?? 0 }));
 }
 
 export function cycleBucket(days: number) {

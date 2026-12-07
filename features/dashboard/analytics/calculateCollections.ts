@@ -6,6 +6,28 @@ import {
 } from "../model/taskUtils";
 import type { Task } from "../model/types";
 
+/**
+ * Tháng BST hiển thị khi người dùng chưa chọn: tháng của mốc báo cáo, nếu
+ * không có thì tháng gần nhất trước đó, cuối cùng mới là tháng mới nhất trong
+ * file. `months` có dạng "MM.YYYY" và đã sắp mới nhất trước.
+ */
+export function defaultCollectionMonth(
+  months: string[],
+  reportingDate: Date,
+) {
+  const reportingIndex =
+    reportingDate.getFullYear() * 12 + reportingDate.getMonth() + 1;
+  const monthIndex = (value: string) => {
+    const [month, year] = value.split(".").map(Number);
+    return year * 12 + month;
+  };
+  return (
+    months.find((month) => monthIndex(month) <= reportingIndex) ??
+    months.at(-1) ??
+    ""
+  );
+}
+
 export function calculateCollections(
   tasks: Task[],
   collectionMonth: string,

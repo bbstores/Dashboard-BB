@@ -8,6 +8,8 @@ export type KpiCardProps = {
   help: DashboardHelp;
   children: ReactNode;
   variant?: "dark" | "lime" | "warning";
+  /** Phạm vi của con số: trong kỳ, toàn bộ dữ liệu hay tại một mốc ngày. */
+  scope?: string;
   onClick: () => void;
 };
 
@@ -17,6 +19,7 @@ export function KpiCard({
   help,
   children,
   variant,
+  scope,
   onClick,
 }: KpiCardProps) {
   return (
@@ -26,6 +29,7 @@ export function KpiCard({
       onClick={onClick}
     >
       <HelpButton help={help} />
+      {scope && <i className="kpiScope">{scope}</i>}
       <span>{label}</span>
       <strong>{value}</strong>
       <small>{children}</small>

@@ -44,7 +44,7 @@
 .progressRemaining {
   display: block; margin-top: 14px; padding: 7px 11px;
   border: 1px solid rgba(217,255,114,.45); border-radius: 8px;
-  color: var(--lime); background: transparent; font-size: 11px;
+  color: var(--lime); background: transparent; font-size: 12px;
 }
 
 .progressRemaining:hover,
@@ -62,7 +62,7 @@
 
 .progressDonut strong { font-size: 27px; letter-spacing: -.04em; }
 
-.progressDonut span { color: #b9cbc4; font-size: 9px; }
+.progressDonut span { color: #b9cbc4; font-size: 12px; }
 
 .progressPanel h3 {
   margin: 8px 0 0; white-space: nowrap;
@@ -70,7 +70,7 @@
 }
 
 .progressPanel h3 small {
-  color: #b9cbc4; font-size: 10px; font-weight: 500; white-space: nowrap;
+  color: #b9cbc4; font-size: 12px; font-weight: 500; white-space: nowrap;
 }
 
 .selectPrompt {
@@ -139,13 +139,13 @@
 
 .bstRowSelect span { font-size: 13px; font-weight: 700; }
 
-.bstRowSelect small { margin-left: 8px; color: #b9cbc4; font-size: 11px; font-weight: 500; }
+.bstRowSelect small { margin-left: 8px; color: #b9cbc4; font-size: 12px; font-weight: 500; }
 
 .bstBar { display: flex; gap: 2px; height: 26px; }
 
 .bstBreakdown .bstBar button {
   flex: 1 1 0; min-width: 4px; padding: 0; border: 0; border-radius: 4px;
-  color: #0b1f18; font-size: 11px; font-weight: 800; white-space: nowrap;
+  color: #0b1f18; font-size: 12px; font-weight: 800; white-space: nowrap;
 }
 
 .bstBar button:hover { filter: brightness(1.12); }
@@ -171,7 +171,7 @@
 
 .bstMatrix table { width: 100%; border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; }
 
-.bstMatrix th { padding: 6px 8px; color: #c2d0cb; font-size: 11px; font-weight: 600; text-align: center; white-space: nowrap; }
+.bstMatrix th { padding: 6px 8px; color: #c2d0cb; font-size: 12px; font-weight: 600; text-align: center; white-space: nowrap; }
 
 .bstMatrix thead th i { margin-right: 5px; }
 
@@ -187,7 +187,7 @@
 
 .bstMatrix td b { display: block; font-size: 13px; }
 
-.bstMatrix td small { color: #d7e2dd; font-size: 10px; }
+.bstMatrix td small { color: #d7e2dd; font-size: 12px; }
 
 .bstMatrix .bstSum { border-left: 1px solid rgba(255,255,255,.2); }
 
@@ -199,7 +199,7 @@
 
 .bstAllDone { margin: 22px 0 10px; color: #d7e2dd; font-size: 13px; text-align: center; }
 
-.bstFootnote { margin: 14px 0 0; color: #b9cbc4; font-size: 11px; line-height: 1.55; }
+.bstFootnote { margin: 14px 0 0; color: #b9cbc4; font-size: 12px; line-height: 1.55; }
 
 @media (max-width: 1100px) {
   .progressPanel { flex-direction: column; align-items: flex-start; }

@@ -166,6 +166,15 @@ export function handoffLateMinutes(task: Task) {
   return businessMinutesBetween(anchor, handedAt) ?? 0;
 }
 
+export const LATE_MINUTE_BUCKETS = [
+  "Trễ ngày · 0 phút làm việc",
+  "1–60 phút",
+  "61–120 phút",
+  "121–240 phút",
+  "241–480 phút",
+  "Trên 480 phút",
+];
+
 export function lateMinuteBucket(minutes: number) {
   if (minutes === 0) return "Trễ ngày · 0 phút làm việc";
   if (minutes <= 60) return "1–60 phút";

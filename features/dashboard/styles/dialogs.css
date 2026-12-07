@@ -30,8 +30,8 @@
   color: var(--ink); background: transparent; text-align: left;
 }
 .savedReportItem strong { overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
-.savedReportItem span { color: var(--green); font-size: 10px; }
-.savedReportItem small { color: var(--muted); font-size: 9px; }
+.savedReportItem span { color: var(--green); font-size: 12px; }
+.savedReportItem small { color: var(--muted); font-size: 12px; }
 .deleteReportButton {
   align-self: center; width: 32px; height: 32px; border: 0; border-radius: 50%;
   color: #9a4b43; background: #f6e3df; font-size: 18px;
@@ -42,15 +42,15 @@
 }
 .savedReportEmpty > span { color: var(--green); font-size: 34px; }
 .savedReportEmpty strong { margin-top: 12px; color: var(--ink); font-size: 14px; }
-.savedReportEmpty p { max-width: 270px; margin: 7px 0 0; font-size: 10px; line-height: 1.5; }
+.savedReportEmpty p { max-width: 270px; margin: 7px 0 0; font-size: 12px; line-height: 1.5; }
 .saveReportOverlay { display: grid; place-items: center; padding: 18px; }
 .saveReportModal {
   width: min(480px, 100%); padding: 30px; border-radius: 22px;
   background: var(--card); box-shadow: 0 24px 70px rgba(0,0,0,.24);
 }
-.saveReportModal > p { margin: 10px 0 22px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.saveReportModal > p { margin: 10px 0 22px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .saveReportModal > label {
-  display: grid; gap: 7px; color: var(--muted); font-size: 9px; font-weight: 800;
+  display: grid; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 800;
   letter-spacing: .08em; text-transform: uppercase;
 }
 .saveReportModal input {
@@ -60,18 +60,18 @@
 }
 .saveReportModal fieldset { margin: 18px 0 0; padding: 0; border: 0; }
 .saveReportModal legend {
-  margin-bottom: 7px; color: var(--muted); font-size: 9px; font-weight: 800;
+  margin-bottom: 7px; color: var(--muted); font-size: 11px; font-weight: 800;
   letter-spacing: .08em; text-transform: uppercase;
 }
 .saveReportModal fieldset button {
   height: 36px; margin-right: 7px; padding: 0 13px; border: 1px solid var(--line);
-  border-radius: 999px; color: var(--green); background: white; font-size: 10px; font-weight: 800;
+  border-radius: 999px; color: var(--green); background: white; font-size: 12px; font-weight: 800;
 }
 .saveReportModal fieldset button.active { border-color: var(--green); color: white; background: var(--green); }
 .saveReportActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 26px; }
 .saveReportActions button {
   height: 40px; padding: 0 17px; border: 1px solid var(--line); border-radius: 9px;
-  color: var(--green); background: transparent; font-size: 10px; font-weight: 850;
+  color: var(--green); background: transparent; font-size: 12px; font-weight: 850;
 }
 .saveReportActions button[type="submit"] { border-color: var(--green); color: white; background: var(--green); }
 .saveReportActions button:disabled { cursor: default; opacity: .4; }
@@ -99,8 +99,8 @@
 .reviewerReturnEvidenceTable td { vertical-align: top; }
 .reviewerReturnEvent { display: grid; gap: 5px; min-width: 190px; padding: 8px 0; }
 .reviewerReturnEvent + .reviewerReturnEvent { border-top: 1px solid var(--line); }
-.reviewerReturnEvent strong { font-size: 11px; }
-.reviewerReturnEvent span, .reviewerReturnEvent small { font-size: 10px; line-height: 1.5; }
+.reviewerReturnEvent strong { font-size: 12px; }
+.reviewerReturnEvent span, .reviewerReturnEvent small { font-size: 12px; line-height: 1.5; }
 .reviewerReturnEvent.counted small { color: var(--green); }
 .reviewerReturnEvent.self small { color: var(--muted); }
 .detailHeader {
@@ -116,7 +116,7 @@
 }
 .detailCount { display: flex; align-items: baseline; gap: 8px; padding: 22px 0 14px; }
 .detailCount strong { font-size: 34px; letter-spacing: -.04em; }
-.detailCount span { color: var(--muted); font-size: 11px; }
+.detailCount span { color: var(--muted); font-size: 12px; }
 .detailTools {
   display: grid;
   grid-template-columns:
@@ -133,7 +133,7 @@
 }
 .detailToolField > span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -151,7 +151,7 @@
   color: var(--ink);
   background: var(--card);
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
 }
 .detailToolField input:focus,
 .detailToolField select:focus {
@@ -188,12 +188,12 @@
 .detailTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 12px;
 }
 .detailTable th {
   position: sticky; top: 0; z-index: 1; padding: 12px;
   color: var(--muted); background: #eae8df;
-  text-align: left; font-size: 9px; letter-spacing: .07em; text-transform: uppercase;
+  text-align: left; font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
 }
 .detailTable td {
   padding: 11px 12px;
@@ -211,7 +211,7 @@
   min-width: 95px;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.35;
 }
 .shootTaskEvidenceCell { min-width: 280px; }
@@ -237,7 +237,7 @@
 .shootTaskEvidenceGroupHeader {
   color: var(--green);
   background: rgba(23, 79, 61, .06);
-  font-size: 9px;
+  font-size: 12px;
 }
 .shootTaskEvidenceGroupHeader > span {
   flex: 0 0 auto;
@@ -245,12 +245,12 @@
   border-radius: 999px;
   color: var(--green);
   background: rgba(217, 255, 114, .45);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 800;
 }
 .shootTaskEvidenceItem {
   border-top: 1px solid #ebe8de;
-  font-size: 9px;
+  font-size: 12px;
 }
 .shootTaskEvidenceItem > span {
   color: var(--muted);
@@ -279,7 +279,7 @@
 }
 .calculatedMetricCell small {
   display: block; margin-top: 4px; color: var(--muted);
-  font-size: 8px; line-height: 1.35; white-space: normal;
+  font-size: 12px; line-height: 1.35; white-space: normal;
 }
 .detailTable tbody tr:hover { background: rgba(217,255,114,.18); }
 .publicationEvidenceTable {
@@ -363,7 +363,7 @@
   max-width: 620px;
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .percentileDialog header button {
@@ -396,7 +396,7 @@
 .percentileSample span {
   order: 1;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .07em;
   text-transform: uppercase;
@@ -419,12 +419,12 @@
   display: grid;
   gap: 2px;
   color: var(--ink);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
 }
 .percentileExtremes small b {
   color: var(--green);
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: .08em;
 }
 .percentileRail {
@@ -489,7 +489,7 @@
 }
 .percentileRailMarker > strong {
   align-self: end;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -504,7 +504,7 @@
   transition: width .2s ease, height .2s ease, background .2s ease;
 }
 .percentileRailMarker > small {
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: .06em;
 }
@@ -514,7 +514,7 @@
   color: var(--green);
   transform: translateX(-50%) translateY(-3px) scale(1.12);
 }
-.percentileRailMarker.active > strong { font-size: 10px; }
+.percentileRailMarker.active > strong { font-size: 12px; }
 .percentileRailMarker.active > i {
   width: 15px;
   height: 15px;
@@ -557,7 +557,7 @@
 }
 .percentileMetric > span {
   color: var(--green);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: .12em;
 }
@@ -571,14 +571,14 @@
   margin-top: auto;
   padding-top: 10px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .percentileMetric.median > small { color: #c5d4ce; }
 .percentileMetric > i {
   margin-top: 9px;
   color: var(--green);
-  font-size: 8px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 850;
 }
@@ -589,7 +589,7 @@
   border-radius: 12px;
   color: var(--muted);
   background: #e7e9e1;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.55;
 }
 @media (max-width: 720px) {
@@ -683,7 +683,7 @@
   border-radius: 10px;
   color: #fff;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   min-height: 34px;
   padding: 0 13px;
@@ -694,7 +694,7 @@
 }
 .detailPagination span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 .detailPagination strong { color: var(--green); }
 .detailTable th {
@@ -722,7 +722,7 @@
 .taskIdentity > strong {
   color: #174f3d;
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.07em;
   margin-bottom: 5px;
 }
@@ -734,7 +734,7 @@
   max-width: 360px;
 }
 .assigneeCell {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   max-width: 190px;
   min-width: 130px;
@@ -746,7 +746,7 @@
   border-radius: 999px;
   color: #174f3d;
   display: inline-flex;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   padding: 6px 9px;
   white-space: nowrap;
@@ -794,7 +794,7 @@
   border-radius: 50%;
   color: #66736d;
   display: flex;
-  font-size: 7px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 900;
   height: 22px;
@@ -821,12 +821,12 @@
 .taskTimelineAbove small,
 .taskTimelineBelow small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   text-transform: uppercase;
 }
 .taskTimelineAbove strong,
 .taskTimelineBelow strong {
-  font-size: 9px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .reachedMilestone .taskTimelineAbove strong,
@@ -842,7 +842,7 @@
 }
 .minutesCell > small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
 }
 @media (max-width: 760px) {
   .detailTableWrap {
@@ -891,7 +891,7 @@
   .detailTable td::before {
     color: var(--muted);
     content: attr(data-label);
-    font-size: 8px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -966,7 +966,7 @@
 
 .costTaskCode strong {
   color: var(--green);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .costBillList {
@@ -986,14 +986,14 @@
   border: 1px solid rgba(23, 79, 61, 0.14);
   border-radius: 7px;
   color: var(--green);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   padding: 5px 8px;
   width: fit-content;
 }
 
 .costBillNames > span {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
   white-space: normal;
 }
@@ -1025,7 +1025,7 @@
 
 .costSimulatorLauncher p {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   margin: 0;
 }
 
@@ -1036,7 +1036,7 @@
   color: #fff;
   cursor: pointer;
   flex: 0 0 auto;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 850;
   padding: 11px 14px;
 }
@@ -1060,7 +1060,7 @@
 .costSimulatorDialog > header small {
   color: var(--muted);
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 6px;
 }
 
@@ -1078,7 +1078,7 @@
 
 .costSimulatorHeading > small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .costSimulatorBills {
@@ -1098,7 +1098,7 @@
 
 .costSimulatorBill legend {
   color: var(--green);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.08em;
   padding: 0 7px;
@@ -1115,7 +1115,7 @@
 .costSimulatorForm label {
   color: var(--muted);
   display: grid;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   gap: 6px;
   letter-spacing: 0.05em;
@@ -1161,7 +1161,7 @@
 
 .costSimulatorRows > small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: normal;
   line-height: 1.5;
@@ -1174,7 +1174,7 @@
   border-radius: 12px;
   color: #fff;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   margin-top: 14px;
   padding: 12px 16px;
@@ -1248,7 +1248,7 @@
 
 .costSimulationAudit small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -1279,7 +1279,7 @@
 
 .costSimulationFootnote {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   margin: 12px 0 0;
 }
 

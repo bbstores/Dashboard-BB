@@ -2,6 +2,7 @@ import type { DashboardStats } from "../analytics/calculateDashboardStats";
 import { CollectionBreakdownPanel } from "../components/CollectionBreakdownPanel";
 import { HelpButton } from "../components/HelpButton";
 import { ProgressDonut } from "../components/ProgressDonut";
+import { SectionHeader } from "../components/SectionHeader";
 import { dashboardHelp } from "../help/helpContent";
 import type { DetailView } from "../model/types";
 import { isCollectionDone } from "../model/taskUtils";
@@ -30,18 +31,20 @@ export function CollectionSection({
 }: CollectionSectionProps) {
   return (
     <>
-      <header className="dashboardGroupHeader productionHeader">
-        <span>03</span>
-        <div>
-          <p>BỘ SƯU TẬP &amp; SẢN LƯỢNG</p>
-          <h2>Tiến độ BST, Video &amp; Graphic</h2>
-        </div>
-      </header>
+      <SectionHeader
+        id="san-luong"
+        number="03"
+        kicker="BỘ SƯU TẬP & SẢN LƯỢNG"
+        title="Tiến độ BST, Video & Graphic"
+        className="productionHeader"
+      />
 
       <article className="chartCard collectionCard fullWidth groupProduction">
         <div className="chartTitle">
           <div>
-            <span className="chartKicker">BỘ SƯU TẬP</span>
+            <span className="chartKicker">
+              BỘ SƯU TẬP · CẢ THÁNG {collectionMonth || "—"} · KHÔNG THEO BỘ LỌC NGÀY
+            </span>
             <h3>Tiến độ hoàn thành</h3>
           </div>
           <div className="chartHeaderTools">
@@ -52,7 +55,7 @@ export function CollectionSection({
               }
               aria-label="Chọn tháng bộ sưu tập"
             >
-              <option value="">Chọn tháng bắt buộc</option>
+              {!collectionMonth && <option value="">Chưa có BST theo tháng</option>}
               {viewModel.months.map((month) => (
                 <option key={month} value={month}>
                   {month}
@@ -126,10 +129,9 @@ export function CollectionSection({
           </div>
         ) : (
           <div className="selectPrompt">
-            <span>01</span>
             <p>
-              Chọn tháng để tính tiến độ từ các task thuộc Bộ Sưu Tập của
-              tháng đó.
+              File chưa có task nào gắn Bộ Sưu Tập theo tháng (tên BST dạng
+              MM.YYYY), nên chưa tính được tiến độ.
             </p>
           </div>
         )}

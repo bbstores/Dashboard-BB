@@ -8,6 +8,7 @@
 }
 .publicationHeader .chartKicker { margin: 0; }
 .publicationHeader h2 { margin: 0; font-size: 25px; letter-spacing: -.04em; }
+.publicationHeader small { margin-left: 12px; color: var(--muted); font-size: 12px; }
 .publicationGrid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
 }

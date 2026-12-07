@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { formatDate, formatHours, formatNumber } from "@/shared/formatting/format";
 import type { MediaCapacityStats } from "../analytics/calculateMediaCapacity";
+import { SectionHeader } from "../components/SectionHeader";
 import type { DashboardData, DetailView, Task } from "../model/types";
 import { capacityHelp } from "./capacity/capacityHelp";
 import { detailWithStandardMinutes, formatRate, formatMetric, granularityLabel, uniqueTasks } from "./capacity/capacityFormat";
@@ -18,16 +20,40 @@ type MediaCapacitySectionProps = {
   viewModel: MediaCapacityStats;
   globalDateFrom: string;
   globalDateTo: string;
+  /** Mục sâu: báo cáo chính mở ở trạng thái thu gọn. */
+  defaultCollapsed?: boolean;
   onOpenDetail: (detail: DetailView) => void;
 };
 
 export function MediaCapacitySection({
+  defaultCollapsed = false,
+  ...props
+}: MediaCapacitySectionProps) {
+  const [collapsed, setCollapsed] = useState(defaultCollapsed);
+  return (
+    <>
+      <SectionHeader
+        id="cong-suat"
+        number="04"
+        kicker="CÔNG SUẤT MEDIA"
+        title="Khả năng quay/chụp & đầu ra ấn phẩm"
+        className="capacityGroupHeader"
+        collapsed={collapsed}
+        onToggle={() => setCollapsed((value) => !value)}
+        summary="Hàng chờ quay, số buổi quay và ấn phẩm bàn giao của kỳ, đặt cạnh mức thường gặp (P50) của 12 tuần trước. Khoảng dưới một tuần thường chỉ có vài ca quay nên xem theo tuần hoặc tháng."
+      />
+      {!collapsed && <MediaCapacityBody {...props} />}
+    </>
+  );
+}
+
+function MediaCapacityBody({
   data,
   viewModel,
   globalDateFrom,
   globalDateTo,
   onOpenDetail,
-}: MediaCapacitySectionProps) {
+}: Omit<MediaCapacitySectionProps, "defaultCollapsed">) {
   const flow = useFlowRange(data, viewModel, globalDateFrom, globalDateTo);
   const {
     focusWeek,
@@ -69,13 +95,6 @@ export function MediaCapacitySection({
     );
   return (
     <>
-      <header className="dashboardGroupHeader capacityGroupHeader">
-        <span>04</span>
-        <div>
-          <p>CÔNG SUẤT MEDIA</p>
-          <h2>Khả năng quay/chụp &amp; đầu ra ấn phẩm</h2>
-        </div>
-      </header>
       <section className="mediaCapacitySection fullWidth groupCapacity">
         <div className="mediaCapacityHeader">
           <div>

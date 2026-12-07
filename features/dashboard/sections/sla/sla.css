@@ -1,6 +1,6 @@
 /*  SLA section.  */
 .backlogCard label {
-  display: grid; gap: 5px; color: var(--muted); font-size: 9px;
+  display: grid; gap: 5px; color: var(--muted); font-size: 11px;
   font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
 }
 .backlogCard input {
@@ -23,12 +23,12 @@
 .slaHeader h2 { margin: 0; font-size: 30px; letter-spacing: -.045em; }
 .slaHeader p {
   max-width: 720px; margin: 8px 0 0; color: var(--muted);
-  font-size: 11px; line-height: 1.5;
+  font-size: 12px; line-height: 1.5;
 }
 .slaMode {
   padding: 7px 10px; border: 1px solid #aabdb4; border-radius: 999px;
   color: var(--green); background: rgba(255,255,255,.5);
-  font-size: 8px; font-weight: 850; letter-spacing: .08em; white-space: nowrap;
+  font-size: 11px; font-weight: 850; letter-spacing: .08em; white-space: nowrap;
 }
 .slaMetrics,
 .checkingMetrics {
@@ -40,17 +40,17 @@
   background: rgba(253,251,245,.78);
 }
 .slaMetric > .slaMetricKicker {
-  display: block; color: var(--green); font-size: 8px;
+  display: block; color: var(--green); font-size: 11px;
   font-weight: 850; letter-spacing: .13em;
 }
 .slaMetric > small {
-  display: block; margin-top: 7px; color: var(--muted); font-size: 10px;
+  display: block; margin-top: 7px; color: var(--muted); font-size: 12px;
 }
 .slaMetric > strong {
   display: block; margin-top: 18px; font-size: 30px; letter-spacing: -.045em;
 }
 .slaMetric > p {
-  margin: 7px 0 0; color: var(--muted); font-size: 9px; line-height: 1.45;
+  margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45;
 }
 .slaChartGrid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -68,7 +68,7 @@
 .checkingHeader .chartKicker { display: block; margin-bottom: 6px; color: var(--lime); }
 .checkingHeader h3 { margin: 0; font-size: 20px; }
 .checkingHeader > small {
-  max-width: 410px; color: #b9cbc4; font-size: 9px; line-height: 1.45;
+  max-width: 410px; color: #b9cbc4; font-size: 12px; line-height: 1.45;
   text-align: right;
 }
 .checkingCard .slaMetric {
@@ -93,13 +93,13 @@
 .normSummary small,
 .normSummary strong,
 .normSummary em { display: block; }
-.normSummary small { color: var(--muted); font-size: 8px; font-weight: 800; }
+.normSummary small { color: var(--muted); font-size: 12px; font-weight: 800; }
 .normSummary strong { margin-top: 12px; font-size: 29px; letter-spacing: -.04em; }
 .normSummary em {
-  margin-top: 4px; color: var(--green); font-size: 10px; font-style: normal;
+  margin-top: 4px; color: var(--green); font-size: 12px; font-style: normal;
 }
 .normSummary p {
-  margin: 16px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5;
+  margin: 16px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5;
 }
 @media (max-width: 1100px) {
   .slaMetrics,
@@ -137,7 +137,7 @@
   max-width: 720px;
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .slaMode {
@@ -146,7 +146,7 @@
   border-radius: 999px;
   color: var(--green);
   background: rgba(255,255,255,.5);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .08em;
   white-space: nowrap;
@@ -192,7 +192,7 @@
 }
 .staffTimeHeader p {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   margin: 6px 0 0;
 }
 .staffTimeLegend {
@@ -218,7 +218,7 @@
   border-radius: 999px;
   color: var(--muted);
   cursor: pointer;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   padding: 7px 11px;
 }
@@ -235,7 +235,7 @@
 }
 .staffTimeLegend span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
   gap: 6px;
 }
@@ -257,7 +257,7 @@
 /* Trục giờ dùng chung, nhãn đặt theo đúng vị trí thời gian. */
 .staffTimeAxis {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
   height: 14px;
   margin: 24px 280px 6px 170px;
   position: relative;
@@ -282,7 +282,7 @@
   min-height: 82px;
 }
 .staffTimeRow > strong {
-  font-size: 11px;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -360,7 +360,7 @@
 }
 .staffTimeMedianLabel {
   color: var(--green);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 800;
   position: absolute;
   top: -2px;
@@ -386,8 +386,8 @@
   gap: 1px;
   text-align: center;
 }
-.staffTimeTip small { color: rgba(255,255,255,.62); font-size: 7px; }
-.staffTimeTip b { font-size: 9px; }
+.staffTimeTip small { color: rgba(255,255,255,.62); font-size: 12px; }
+.staffTimeTip b { font-size: 12px; }
 
 .staffTimeValues {
   gap: 6px;
@@ -402,11 +402,11 @@
 }
 .staffTimeContext b {
   color: var(--green);
-  font-size: 9px;
+  font-size: 12px;
 }
 .staffTimeContext small {
   color: var(--muted);
-  font-size: 7px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .staffTimeValues button {
@@ -418,11 +418,11 @@
   padding: 4px;
 }
 .staffTimeValues button > strong {
-  font-size: 10px;
+  font-size: 12px;
 }
 .staffTimeValues button > small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
 }
 @media (max-width: 900px) {
   .staffTimeAxis {
@@ -458,7 +458,7 @@
 }
 .handoffSlaHeader p {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   margin: 0;
 }
@@ -489,7 +489,7 @@
 .slaMetric > .slaMetricKicker {
   display: block;
   color: var(--green);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .13em;
 }
@@ -497,7 +497,7 @@
   display: block;
   margin-top: 7px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .slaMetric > strong {
   display: block;
@@ -508,7 +508,7 @@
 .slaMetric > p {
   margin: 7px 0 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .expandMetricButton {
@@ -587,7 +587,7 @@
 .checkingHeader > small {
   max-width: 410px;
   color: #b9cbc4;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.45;
   text-align: right;
 }
@@ -634,7 +634,7 @@
 }
 .normSummary small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 800;
 }
 .normSummary strong {
@@ -645,13 +645,13 @@
 .normSummary em {
   margin-top: 4px;
   color: var(--green);
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
 }
 .normSummary p {
   margin: 16px 0 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.5;
 }
 @media (max-width: 1100px) {

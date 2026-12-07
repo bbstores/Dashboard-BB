@@ -91,7 +91,9 @@ export function useDashboardFilters() {
   );
 
   const chartScope = useCallback(
-    (key: string): PieScope => pieScopes[key] ?? "combined",
+    // Mặc định chỉ lấy task bắt đầu trong kỳ: carry-in không được cộng vào
+    // sản lượng hay tỷ lệ đúng hạn, người xem phải chủ động chọn mới thấy.
+    (key: string): PieScope => pieScopes[key] ?? "started",
     [pieScopes],
   );
 

@@ -9,6 +9,7 @@ import type { calculateDailyTaskChart } from "../analytics/calculateDailyTaskCha
 import { DailyTaskChart } from "../components/DailyTaskChart";
 import { AssigneeStageMix } from "../components/AssigneeStageMix";
 import { HorizontalBars } from "../components/HorizontalBars";
+import { SectionHeader } from "../components/SectionHeader";
 import { StaffColumns } from "../components/StaffColumns";
 import {
   assigneeNames,
@@ -45,20 +46,25 @@ export function PeopleSection({
   onDailyAssigneeChange,
   onOpenDetail,
 }: PeopleSectionProps) {
+  // Xếp hạng theo phút của task bắt đầu trong kỳ; carry-in chỉ hiện thành một
+  // đoạn riêng trên thanh và không được đẩy thứ hạng lên.
+  const leaderboardRows = [...viewModel.leaderboard].sort(
+    (a, b) => b.value - b.carried - (a.value - a.carried),
+  );
   return (
     <>
-      <header className="dashboardGroupHeader peopleHeader">
-        <span>02</span>
-        <div>
-          <p>NHÂN SỰ &amp; KHỐI LƯỢNG</p>
-          <h2>Thời gian, số task &amp; phản hồi</h2>
-        </div>
-      </header>
+      <SectionHeader
+        id="nhan-su"
+        number="02"
+        kicker="NHÂN SỰ & KHỐI LƯỢNG"
+        title="Thời gian, số task & lần trả về"
+        className="peopleHeader"
+      />
 
       <HorizontalBars
         title="Leaderboard thời gian"
-        subtitle="TỔNG PHÚT DỰ KIẾN THEO ASSIGNEE"
-        rows={viewModel.leaderboard}
+        subtitle="PHÚT DỰ KIẾN THEO ASSIGNEE · XẾP THEO TASK BẮT ĐẦU TRONG KỲ"
+        rows={leaderboardRows}
         className="groupPeople leaderboardCard"
         format={
           leaderboardUnit === "minutes"
@@ -91,10 +97,10 @@ export function PeopleSection({
           );
           if (!row) return;
           const titleMap = {
-            total: "Tổng thời gian",
-            started: "Task trong kỳ",
+            total: "Tổng thời gian (gồm carry-in)",
+            started: "Bắt đầu trong kỳ, đã làm",
             carried: "Carry-in bàn giao",
-            waiting: "To Do / Pending-Cancel",
+            waiting: "Bắt đầu trong kỳ, còn To Do",
           };
           const taskMap = {
             total: row.tasks,

@@ -4,10 +4,13 @@ import type { PieMetricSet } from "../analytics/types";
 import { HorizontalBars } from "../components/HorizontalBars";
 import { CostMetricCard } from "../components/CostMetricCard";
 import { PieChart } from "../components/PieChart";
+import { ScopeSelect } from "../components/ScopeSelect";
+import { SectionHeader } from "../components/SectionHeader";
 import {
   evaluateHandoff,
   evaluateOverall,
 } from "../model/slaUtils";
+import { milestoneColor, statusColor } from "../model/semanticColors";
 import {
   matchesGroup,
   outsourceName,
@@ -19,10 +22,9 @@ import type {
 
 type OverviewViewModel = {
   reportingDate: Date;
-  types: DashboardStats["types"];
   costs: DashboardStats["costs"];
-  selectedTasks: DashboardStats["selectedTasks"];
   metrics: {
+    types: PieMetricSet;
     status: PieMetricSet;
     handoff: PieMetricSet;
     overall: PieMetricSet;
@@ -48,22 +50,23 @@ export function OverviewSection({
   onExcludeOutsourceChange,
   onOpenDetail,
 }: OverviewSectionProps) {
-  const { costs, metrics, reportingDate, selectedTasks, types } = viewModel;
+  const { costs, metrics, reportingDate } = viewModel;
 
   return (
     <>
-      <header className="dashboardGroupHeader overviewHeader">
-        <span>01</span>
-        <div>
-          <p>TỔNG QUAN VẬN HÀNH</p>
-          <h2>Trạng thái, chất lượng &amp; phân bổ task</h2>
-        </div>
-      </header>
+      <SectionHeader
+        id="tong-quan"
+        number="01"
+        kicker="TỔNG QUAN VẬN HÀNH"
+        title="Trạng thái, đúng hạn & phân bổ task"
+        className="overviewHeader"
+      />
 
       <div className="triplePie fullWidth groupOverview">
         <PieChart
           title="Tình trạng task"
           data={metrics.status.status}
+          colorFor={statusColor}
           compact
           scope={scopes.status}
           onScopeChange={(scope) => onScopeChange("status", scope)}
@@ -84,6 +87,7 @@ export function OverviewSection({
         <PieChart
           title="Tuân thủ hạn bàn giao"
           data={metrics.handoff.handoff}
+          colorFor={milestoneColor}
           compact
           scope={scopes.handoff}
           onScopeChange={(scope) => onScopeChange("handoff", scope)}
@@ -105,6 +109,7 @@ export function OverviewSection({
         <PieChart
           title="Tuân thủ hạn hoàn thành"
           data={metrics.overall.overall}
+          colorFor={milestoneColor}
           compact
           scope={scopes.overall}
           onScopeChange={(scope) => onScopeChange("overall", scope)}
@@ -127,14 +132,21 @@ export function OverviewSection({
 
       <HorizontalBars
         title="Task theo Type"
-        subtitle="COLUMN TYPE"
-        rows={types}
+        subtitle="THEO CỘT TYPE"
+        rows={metrics.types.types}
         className="groupOverview"
+        headerAction={
+          <ScopeSelect
+            value={scopes.types}
+            onChange={(scope) => onScopeChange("types", scope)}
+            label="Phạm vi dữ liệu của biểu đồ Task theo Type"
+          />
+        }
         onSelect={(label) =>
           onOpenDetail({
             title: `Type · ${label}`,
-            subtitle: "Task trong bộ lọc có cùng Type",
-            tasks: selectedTasks.filter((task) =>
+            subtitle: "Task trong phạm vi đang chọn có cùng Type",
+            tasks: metrics.types.tasks.filter((task) =>
               matchesGroup(task.type, label),
             ),
           })
@@ -164,6 +176,7 @@ export function OverviewSection({
         title="Task Outsource"
         className="groupOverview"
         data={metrics.outsource.outsource}
+        layout="bars"
         scope={scopes.outsource}
         onScopeChange={(scope) => onScopeChange("outsource", scope)}
         onSelect={(label) =>

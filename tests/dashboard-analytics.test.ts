@@ -5,6 +5,10 @@ import { calculateDashboardStats } from "../features/dashboard/analytics/calcula
 import { calculateCollectionBreakdown } from "../features/dashboard/analytics/calculateCollectionBreakdown";
 import { calculateCollections } from "../features/dashboard/analytics/calculateCollections";
 import {
+  calculatePeriodComparison,
+  previousDateWindow,
+} from "../features/dashboard/analytics/calculatePeriodSummary";
+import {
   calculateMediaCapacity,
   calculateMediaTrendSeries,
   calculateShootStaffContributions,
@@ -364,17 +368,90 @@ test("calculates SLA and norm metrics without React", () => {
     backlogDate: "2026-07-20",
   });
 
-  assert.equal(stats.sla.handedForKpi.length, 2);
+  // T2 bắt đầu trước kỳ và bàn giao trễ trong kỳ: là carry-in nên không được
+  // kéo tỷ lệ đúng hạn hay phút định mức của kỳ xuống.
+  assert.equal(stats.sla.handedForKpi.length, 1);
   assert.equal(stats.sla.onTimeHandoffs.length, 1);
-  assert.equal(stats.sla.lateHandoffs.length, 1);
-  assert.equal(stats.sla.handoffOnTimeRate, 50);
+  assert.equal(stats.sla.lateHandoffs.length, 0);
+  assert.equal(stats.sla.handoffOnTimeRate, 100);
   assert.equal(stats.sla.cycleP50, 1);
   assert.equal(stats.sla.cycleP90, 12);
-  assert.equal(stats.sla.normEligible, 3);
-  assert.equal(stats.sla.normMapped, 3);
+  assert.equal(stats.sla.normEligible, 2);
+  assert.equal(stats.sla.normMapped, 2);
   assert.equal(stats.sla.normCoverage, 100);
-  assert.equal(stats.sla.normExpectedMinutes, 210);
-  assert.equal(stats.sla.normStandardMinutes, 150);
+  assert.equal(stats.sla.normExpectedMinutes, 90);
+  assert.equal(stats.sla.normStandardMinutes, 90);
+});
+
+test("period summary keeps carry-in and stopped tasks out of headline numbers", () => {
+  const { current, previous } = calculatePeriodComparison(
+    dashboardData,
+    dateWindow,
+    dateWindow.to!,
+  );
+
+  assert.deepEqual(
+    current.startedTasks.map((item) => item.code),
+    ["T1", "T3"],
+  );
+  assert.deepEqual(
+    current.inspectionCarryTasks.map((item) => item.code),
+    ["T2"],
+  );
+  assert.deepEqual(
+    current.completionCarryTasks.map((item) => item.code),
+    ["T2"],
+  );
+  assert.deepEqual(
+    current.videoTasks.map((item) => item.code),
+    ["T1"],
+  );
+  assert.equal(current.handoffOnTimeRate, 100);
+  assert.deepEqual(
+    current.overdueHandoffs.map((item) => item.code),
+    ["T3"],
+  );
+  assert.equal(current.returns.length, 1);
+  assert.deepEqual(current.returnsBySource, {
+    hieu: 1,
+    lead: 0,
+    business: 0,
+    bod: 0,
+  });
+  assert.deepEqual(
+    current.endBacklogTasks.map((item) => item.code),
+    ["T3"],
+  );
+  assert.deepEqual(current.longBacklogTasks, []);
+
+  // Kỳ liền trước dài đúng bằng kỳ đang lọc (11 ngày): 29/06–09/07.
+  assert.ok(previous);
+  assert.equal(previous.window.from?.getTime(), new Date(2026, 5, 29).getTime());
+  assert.equal(previous.window.to?.getDate(), 9);
+  assert.deepEqual(
+    previous.startedTasks.map((item) => item.code),
+    ["T2"],
+  );
+  // T2 chưa bàn giao tại cuối kỳ trước nhưng mốc bàn giao đã ghi nhận là trễ.
+  assert.equal(previous.handoffOnTimeRate, 0);
+  assert.equal(previous.returns.length, 0);
+});
+
+test("period summary has no previous period or rate without a full date range", () => {
+  const window: DateWindow = { from: null, to: null, hasFilter: false };
+  assert.equal(previousDateWindow(window), null);
+  assert.equal(
+    previousDateWindow({ ...dateWindow, to: null }),
+    null,
+  );
+
+  const { current, previous } = calculatePeriodComparison(
+    { ...dashboardData, tasks: [task("OPEN", { status: "To Do" })] },
+    window,
+    date(10, 12),
+  );
+  assert.equal(previous, null);
+  assert.equal(current.handoffOnTimeRate, null);
 });
 
 test("calculates the daily chart as a pure function", () => {

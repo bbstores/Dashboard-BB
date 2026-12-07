@@ -1,11 +1,12 @@
 import { inputDate } from "@/shared/date/dateUtils";
 import {
   formatDate,
+  formatDateRange,
   formatNumber,
 } from "@/shared/formatting/format";
 import type { DashboardStats } from "../analytics/calculateDashboardStats";
 import { dashboardHelp } from "../help/helpContent";
-import type { DetailView, Task } from "../model/types";
+import type { DateWindow, DetailView, Task } from "../model/types";
 import { KpiCard } from "./KpiCard";
 
 type DashboardKpisViewModel = Pick<
@@ -28,6 +29,8 @@ export type DashboardKpisProps = {
   viewModel: DashboardKpisViewModel;
   allTasks: Task[];
   backlogDate: string;
+  /** Bộ lọc ngày đang áp dụng, để ghi phạm vi lên thẻ Task trong kỳ. */
+  dateWindow?: DateWindow;
   onOpenDetail: (detail: DetailView) => void;
 };
 
@@ -35,12 +38,25 @@ export function DashboardKpis({
   viewModel,
   allTasks,
   backlogDate,
+  dateWindow,
   onOpenDetail,
 }: DashboardKpisProps) {
+  const backlogDateLabel = formatDate(inputDate(backlogDate));
+  const periodLabel = dateWindow?.hasFilter
+    ? formatDateRange(dateWindow.from, dateWindow.to)
+    : "";
   return (
-    <section className="kpiGrid">
+    <section className="kpiGrid" id="du-lieu">
+      <header className="kpiGridHeader">
+        <span className="chartKicker">PHẠM VI &amp; CHẤT LƯỢNG DỮ LIỆU</span>
+        <p>
+          Bốn con số này mô tả dữ liệu nguồn, không phải kết quả của kỳ. Mỗi
+          thẻ ghi rõ phạm vi vì chúng không cùng một mốc.
+        </p>
+      </header>
       <KpiCard
         label="Task trong kỳ"
+        scope={periodLabel ? `Trong kỳ ${periodLabel} · gồm carry-in` : "Toàn bộ dữ liệu"}
         value={formatNumber(viewModel.selectedTasks.length)}
         help={dashboardHelp("Task trong kỳ")}
         variant="dark"
@@ -48,7 +64,7 @@ export function DashboardKpis({
           onOpenDetail({
             title: "Task trong kỳ",
             subtitle:
-              "Hợp khử trùng của task bắt đầu, carry-in bàn giao và carry-in hoàn thành",
+              "Task bắt đầu trong kỳ cộng carry-in bàn giao và carry-in hoàn thành, mỗi task đếm một lần",
             tasks: viewModel.selectedTasks,
           })
         }
@@ -60,11 +76,15 @@ export function DashboardKpis({
         <b>{formatNumber(viewModel.completionCarryIntoWindow.length)}</b>{" "}
         carry-in hoàn thành
         <br />
-        <em>Hai mốc carry-in có thể giao nhau; tổng đã khử trùng.</em>
+        <em>
+          Một task chạm cả hai mốc carry-in chỉ đếm một lần. Số chính của báo
+          cáo chỉ dùng phần bắt đầu trong kỳ.
+        </em>
       </KpiCard>
 
       <KpiCard
         label="Task chưa phân / thiếu thông tin"
+        scope="Toàn bộ file · không theo bộ lọc ngày"
         value={formatNumber(viewModel.missingEither)}
         help={dashboardHelp("Task thiếu thông tin")}
         onClick={() =>
@@ -99,6 +119,7 @@ export function DashboardKpis({
 
       <KpiCard
         label="Task tồn tại mốc chọn"
+        scope={`Tại mốc tồn ${backlogDateLabel} · không theo bộ lọc ngày`}
         value={formatNumber(viewModel.backlogTotal)}
         help={dashboardHelp("Task tồn tại mốc chọn")}
         variant="lime"
@@ -115,6 +136,7 @@ export function DashboardKpis({
 
       <KpiCard
         label="Dữ liệu cần lưu ý"
+        scope={`Bắt đầu đến ${backlogDateLabel} · không theo bộ lọc ngày`}
         value={formatNumber(viewModel.backlogAttentionTasks.length)}
         help={dashboardHelp("Dữ liệu cần lưu ý")}
         variant="warning"

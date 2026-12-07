@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { inputDate } from "@/shared/date/dateUtils";
 import {
   holidayYears,
@@ -13,18 +14,24 @@ import type { DashboardStats } from "../analytics/calculateDashboardStats";
 import { HelpButton } from "../components/HelpButton";
 import { HorizontalBars } from "../components/HorizontalBars";
 import { PieChart } from "../components/PieChart";
+import { SectionHeader } from "../components/SectionHeader";
 import { SlaMetricCard } from "../components/SlaMetricCard";
 import { StaffTimeOfDayChart } from "../components/StaffTimeOfDayChart";
 import { dashboardHelp } from "../help/helpContent";
+import { severityColor, statusColor } from "../model/semanticColors";
 import {
   handoffLateMinutes,
+  LATE_MINUTE_BUCKETS,
   lateMinuteBucket,
 } from "../model/slaUtils";
 import {
+  AGING_BUCKETS,
   agingBucket,
+  CYCLE_BUCKETS,
   cycleBucket,
   groupCount,
   matchesGroup,
+  orderedBuckets,
 } from "../model/taskUtils";
 import type {
   DetailView,
@@ -48,6 +55,8 @@ type SlaViewModel = {
 export type SlaSectionProps = {
   viewModel: SlaViewModel;
   backlogDate: string;
+  /** Mục sâu: báo cáo chính mở ở trạng thái thu gọn, chỉ giữ dòng kết luận. */
+  defaultCollapsed?: boolean;
   onOpenDetail: (detail: DetailView) => void;
   onOpenPercentile: (detail: PercentileDetail) => void;
 };
@@ -55,26 +64,46 @@ export type SlaSectionProps = {
 export function SlaSection({
   viewModel,
   backlogDate,
+  defaultCollapsed = false,
   onOpenDetail,
   onOpenPercentile,
 }: SlaSectionProps) {
   const { sla, reportingDate, backlog, backlogTasks } = viewModel;
+  const [collapsed, setCollapsed] = useState(defaultCollapsed);
+  const backlogDateLabel = formatDate(inputDate(backlogDate));
 
   return (
     <>
-      <header className="dashboardGroupHeader slaGroupHeader">
-        <span>05</span>
-        <div>
-          <p>SLA &amp; ĐỊNH MỨC</p>
-          <h2>Nhịp xử lý, aging &amp; tải công việc</h2>
-        </div>
-      </header>
+      <SectionHeader
+        id="thoi-gian-xu-ly"
+        number="05"
+        kicker="THỜI GIAN XỬ LÝ & TỒN"
+        title="Đúng hạn bàn giao, thời gian hoàn thành & task tồn"
+        className="slaGroupHeader"
+        collapsed={collapsed}
+        onToggle={() => setCollapsed((value) => !value)}
+        summary={
+          <>
+            Bàn giao đúng hạn{" "}
+            <b>
+              {sla.handedForKpi.length
+                ? `${Math.round(sla.handoffOnTimeRate)}%`
+                : NO_SAMPLE}
+            </b>{" "}
+            · <b>{formatNumber(sla.overdueHandoffs.length)}</b> task quá hạn
+            chưa bàn giao · hoàn thành điển hình <b>{slaDays(sla.cycleP50)}</b>{" "}
+            · <b>{formatNumber(backlogTasks.length)}</b> task tồn tại mốc{" "}
+            {backlogDateLabel}
+          </>
+        }
+      />
 
+      {!collapsed && (
       <section className="slaSection fullWidth groupSla">
         <div className="slaHeader">
           <div>
-            <span className="chartKicker">SLA · KHÁM PHÁ DỮ LIỆU</span>
-            <h2>Nhịp xử lý &amp; định mức</h2>
+            <span className="chartKicker">THỜI GIAN XỬ LÝ · THAM KHẢO</span>
+            <h2>Thời gian xử lý &amp; định mức</h2>
             <p>
               Giờ làm việc: Thứ Hai–Thứ Bảy, 08:30–12:00 và 13:00–17:30.{" "}
               {registeredHolidayCount()
@@ -82,13 +111,15 @@ export function SlaSection({
                 : "Workbook không có sheet Table nên đang dùng danh sách ngày nghỉ mặc định của 2026."}
             </p>
           </div>
-          <span className="slaMode">CHƯA GẮN NGƯỠNG ĐẠT / VI PHẠM</span>
+          <span className="slaMode">CHƯA CÓ NGƯỠNG ĐẠT / KHÔNG ĐẠT</span>
         </div>
 
         <section className="handoffSlaBlock">
           <div className="handoffSlaHeader">
             <div>
-              <span className="chartKicker">TUÂN THỦ MỐC BÀN GIAO</span>
+              <span className="chartKicker">
+                TASK BẮT ĐẦU TRONG KỲ · KHÔNG GỒM CARRY-IN
+              </span>
               <h3>Bàn giao đúng hạn &amp; mức độ trễ</h3>
               <p>
                 Quay/Chụp có hạn 14:00 của ngày thứ hai sau ngày bắt đầu; các
@@ -129,7 +160,7 @@ export function SlaSection({
             />
             <SlaMetricCard
               kicker="MỨC TRỄ ĐIỂN HÌNH"
-              title="P50 của task bàn giao trễ hạn"
+              title="Mức trễ ở giữa (P50) của task bàn giao trễ"
               value={slaMinutes(sla.handoffLateP50)}
               note={`${formatNumber(sla.lateHandoffs.length)} task trễ hạn · chỉ tính giờ làm việc`}
               help={{
@@ -175,7 +206,14 @@ export function SlaSection({
           <HorizontalBars
             title="Mức độ trễ bàn giao"
             subtitle="PHÚT TRỄ TRONG GIỜ LÀM VIỆC"
-            rows={sla.handoffLateDistribution}
+            rows={orderedBuckets(
+              sla.handoffLateDistribution,
+              LATE_MINUTE_BUCKETS,
+            )}
+            ordered
+            colorFor={(_, index) =>
+              severityColor(index, LATE_MINUTE_BUCKETS.length)
+            }
             className="handoffLateChart"
             help={{
               title: "Mức độ trễ bàn giao",
@@ -210,10 +248,11 @@ export function SlaSection({
 
         <div className="slaMetrics">
           <SlaMetricCard
-            kicker="CYCLE TIME"
-            title="P50 hoàn thành"
+            kicker="THỜI GIAN HOÀN THÀNH · TASK XONG TRONG KỲ"
+            title="Số ngày điển hình (P50) từ bắt đầu đến hoàn thành"
+            help={dashboardHelp("P50 hoàn thành")}
             value={slaDays(sla.cycleP50)}
-            note={`P90: ${slaDays(sla.cycleP90)} · ${formatNumber(sla.cycleRows.length)} task đủ ngày`}
+            note={`90% task xong trong ${slaDays(sla.cycleP90)} (P90) · ${formatNumber(sla.cycleRows.length)} task đủ ngày, gồm cả task bắt đầu trước kỳ`}
             onExpand={() =>
               onOpenPercentile({
                 title: "Cycle time hoàn thành",
@@ -236,7 +275,7 @@ export function SlaSection({
             }
           />
           <SlaMetricCard
-            kicker="ĐỊNH MỨC 1.7"
+            kicker="ĐỊNH MỨC 1.7 · TASK BẮT ĐẦU TRONG KỲ"
             title="Độ phủ định mức tham chiếu"
             value={`${Math.round(sla.normCoverage)}%`}
             note={`${formatNumber(sla.normMapped)} / ${formatNumber(sla.normEligible)} task map được`}
@@ -255,8 +294,15 @@ export function SlaSection({
 
         <div className="slaChartGrid cycleChartRow">
           <PieChart
-            title="Cycle time theo ngày"
-            data={sla.cycleDistribution}
+            title="Số ngày để hoàn thành"
+            kicker="TASK HOÀN THÀNH TRONG KỲ"
+            help={{
+              ...dashboardHelp("Cycle time theo ngày"),
+              title: "Số ngày để hoàn thành (cycle time)",
+            }}
+            data={orderedBuckets(sla.cycleDistribution, CYCLE_BUCKETS)}
+            layout="bars"
+            colorFor={(_, index) => severityColor(index, CYCLE_BUCKETS.length)}
             compact
             onSelect={(label) =>
               onOpenDetail({
@@ -272,8 +318,15 @@ export function SlaSection({
 
         <div className="slaChartGrid agingBacklogRow">
           <PieChart
-            title="Aging task đang mở"
-            data={sla.agingDistribution}
+            title="Task tồn đã mở bao lâu"
+            kicker={`TẠI MỐC TỒN ${backlogDateLabel} · KHÔNG THEO BỘ LỌC NGÀY`}
+            help={{
+              ...dashboardHelp("Aging task đang mở"),
+              title: "Task tồn đã mở bao lâu (aging)",
+            }}
+            data={orderedBuckets(sla.agingDistribution, AGING_BUCKETS)}
+            layout="bars"
+            colorFor={(_, index) => severityColor(index, AGING_BUCKETS.length)}
             compact
             hoverBreakdown={(label) => {
               const rows = sla.openAgingRows.filter(
@@ -296,7 +349,9 @@ export function SlaSection({
           />
           <PieChart
             title="Trạng thái task tồn"
+            kicker={`TẠI MỐC TỒN ${backlogDateLabel} · KHÔNG THEO BỘ LỌC NGÀY`}
             data={backlog}
+            colorFor={statusColor}
             compact
             hoverBreakdown={(label) => {
               const rows = sla.openAgingRows.filter((row) =>
@@ -326,12 +381,15 @@ export function SlaSection({
         <article className="checkingCard">
           <div className="checkingHeader">
             <div>
-              <span className="chartKicker">CHECKING / REVIEWING</span>
-              <h3>Tốc độ tiếp nhận và kiểm duyệt task</h3>
+              <span className="chartKicker">
+                KIỂM DUYỆT · TASK HOÀN THÀNH TRONG KỲ
+              </span>
+              <h3>Thời gian từ lúc bàn giao đến khi được duyệt xong</h3>
             </div>
             <small>
-              Chỉ giữ luồng Checking → Done. Số phút tính trong giờ làm việc;
-              P50 là trung vị và P90 là mức 90% task không vượt quá.
+              Tính từ Ngày Kiểm Duyệt (chuyển Checking) đến Ngày Hoàn Thành,
+              chỉ trong giờ làm việc. P50 là mức ở giữa; P90 là mức 90% task
+              không vượt quá.
             </small>
             <HelpButton help={dashboardHelp("Checking → Done · P50")} />
           </div>
@@ -377,6 +435,7 @@ export function SlaSection({
           }
         />
       </section>
+      )}
     </>
   );
 }

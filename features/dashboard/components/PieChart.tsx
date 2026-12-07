@@ -3,6 +3,7 @@ import { COLORS } from "../model/constants";
 import type { PieDatum, PieScope, DashboardHelp } from "../model/types";
 import { formatNumber, formatPercent } from "@/shared/formatting/format";
 import { HelpButton } from "./HelpButton";
+import { ScopeSelect } from "./ScopeSelect";
 import { dashboardHelp } from "../help/helpContent";
 
 type HoverChart = {
@@ -161,11 +162,20 @@ export function PieChart({
   help,
   onSelect,
   totalLabel = "Task",
+  colorFor,
+  layout = "donut",
+  kicker,
 }: {
   title: string;
   data: PieDatum[];
   className?: string;
   compact?: boolean;
+  /** Màu cố định theo nghĩa của nhãn; bỏ trống thì gán theo thứ tự. */
+  colorFor?: (label: string, index: number) => string;
+  /** "bars" dùng cho nhóm có thứ tự (số ngày, số phút): đọc theo chiều dài. */
+  layout?: "donut" | "bars";
+  /** Dòng nhỏ phía trên tiêu đề, dùng để ghi phạm vi của số liệu. */
+  kicker?: string;
   scope?: PieScope;
   onScopeChange?: (scope: PieScope) => void;
   excludeOutsource?: boolean;
@@ -182,6 +192,8 @@ export function PieChart({
 }) {
   const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
   const total = data.reduce((sum, item) => sum + item.value, 0);
+  const peak = Math.max(1, ...data.map((item) => item.value));
+  const isBars = layout === "bars";
   const slices = data.reduce<{
     accumulated: number;
     result: Array<PieDatum & { start: number; end: number; color: string }>;
@@ -190,7 +202,8 @@ export function PieChart({
       const start = total > 0 ? acc.accumulated / total : 0;
       const nextAccumulated = acc.accumulated + item.value;
       const end = total > 0 ? nextAccumulated / total : 0;
-      const color = COLORS[index % COLORS.length];
+      const color =
+        colorFor?.(item.label, index) ?? COLORS[index % COLORS.length];
       acc.result.push({ ...item, start, end, color });
       acc.accumulated = nextAccumulated;
       return acc;
@@ -201,20 +214,17 @@ export function PieChart({
   return (
     <article className={`chartCard pieCard ${className} ${compact ? "compact" : ""}`}>
       <div className="chartTitle">
-        <h3>{title}</h3>
+        <div>
+          {kicker && <span className="chartKicker">{kicker}</span>}
+          <h3>{title}</h3>
+        </div>
         <div className="chartHeaderTools">
           {onScopeChange && (
-            <select
-              className="scopeSelector"
+            <ScopeSelect
               value={scope}
-              onChange={(event) => onScopeChange(event.target.value as PieScope)}
-              aria-label={`Phạm vi dữ liệu của biểu đồ ${title}`}
-            >
-              <option value="combined">Tổng khử trùng</option>
-              <option value="started">Bắt đầu trong kỳ</option>
-              <option value="inspectionCarry">Carry-in bàn giao</option>
-              <option value="completionCarry">Carry-in hoàn thành</option>
-            </select>
+              onChange={onScopeChange}
+              label={`Phạm vi dữ liệu của biểu đồ ${title}`}
+            />
           )}
           {onExcludeOutsourceChange && (
             <label className="checkboxLabel">
@@ -229,7 +239,12 @@ export function PieChart({
           <HelpButton help={help ?? dashboardHelp(title)} />
         </div>
       </div>
-      <div className="pieLayout">
+      <div className={isBars ? "pieLayout barsLayout" : "pieLayout"}>
+        {isBars ? (
+          <p className="barsTotal">
+            <strong>{formatNumber(total)}</strong> {totalLabel.toLocaleLowerCase("vi")}
+          </p>
+        ) : (
         <div className="pieSvgWrap">
           {total > 0 ? (
             <svg viewBox="0 0 100 100" className="pieSvg" role="img" aria-label={`Biểu đồ tròn: ${title}`}>
@@ -279,6 +294,7 @@ export function PieChart({
             <small>{totalLabel}</small>
           </div>
         </div>
+        )}
         <div className="legend">
           {slices.map((slice) => {
             const isHovered = hoveredLabel === slice.label;
@@ -292,7 +308,7 @@ export function PieChart({
               <div
                 role={onSelect ? "button" : undefined}
                 tabIndex={onSelect ? 0 : undefined}
-                className={`legendRow ${onSelect ? "interactive" : ""}`}
+                className={`legendRow ${isBars ? "barRow" : ""} ${onSelect ? "interactive" : ""}`}
                 key={slice.label}
                 onMouseEnter={() => setHoveredLabel(slice.label)}
                 onMouseLeave={() => setHoveredLabel(null)}
@@ -309,8 +325,18 @@ export function PieChart({
                   }
                 }}
               >
-                <i style={{ backgroundColor: slice.color }} />
+                {!isBars && <i style={{ backgroundColor: slice.color }} />}
                 <span title={slice.label}>{slice.label}</span>
+                {isBars && (
+                  <em className="legendBar">
+                    <i
+                      style={{
+                        width: `${(slice.value / peak) * 100}%`,
+                        backgroundColor: slice.color,
+                      }}
+                    />
+                  </em>
+                )}
                 <strong>
                   {formatNumber(slice.value)}
                   <small>{formatPercent(slice.value, total)}</small>

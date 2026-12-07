@@ -40,6 +40,16 @@ export function formatDate(value: Date | null) {
   return new Intl.DateTimeFormat("vi-VN").format(value);
 }
 
+/** "23/11 – 29/11/2026"; thiếu một đầu thì ghi "Từ …" hoặc "Đến …". */
+export function formatDateRange(from: Date | null, to: Date | null) {
+  const dayMonth = (value: Date) =>
+    `${String(value.getDate()).padStart(2, "0")}/${String(value.getMonth() + 1).padStart(2, "0")}`;
+  if (from && to) return `${dayMonth(from)} – ${dayMonth(to)}/${to.getFullYear()}`;
+  if (from) return `Từ ${formatDate(from)}`;
+  if (to) return `Đến ${formatDate(to)}`;
+  return "";
+}
+
 export function formatDateTime(value: Date | null) {
   if (!value) return "—";
   const twoDigits = (part: number) => String(part).padStart(2, "0");

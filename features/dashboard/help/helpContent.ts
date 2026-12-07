@@ -44,7 +44,7 @@ export function dashboardHelp(title: string): DashboardHelp {
   const exact: Record<string, Omit<DashboardHelp, "title">> = {
     "Task trong kỳ": {
       purpose: "Cho biết tổng khối lượng task thuộc khoảng ngày đang lọc.",
-      calculation: "Hợp của task bắt đầu trong kỳ, carry-in bàn giao theo Ngày Kiểm Duyệt và carry-in hoàn thành theo Ngày Hoàn Thành. Một task chạm cả hai mốc trong kỳ chỉ được tính một lần vào tổng.",
+      calculation: "Hợp của task bắt đầu trong kỳ, carry-in bàn giao theo Ngày Kiểm Duyệt và carry-in hoàn thành theo Ngày Hoàn Thành. Một task chạm cả hai mốc trong kỳ chỉ được tính một lần vào tổng. Đây là con số mô tả phạm vi dữ liệu; số chính của báo cáo (tóm tắt kỳ, sản lượng, tỷ lệ đúng hạn) chỉ dùng phần bắt đầu trong kỳ.",
       example: "Có 200 task bắt đầu, 15 task cũ bàn giao và 12 task cũ hoàn thành; 5 task nằm trong cả hai nhóm carry-in → tổng duy nhất là 222 task.",
     },
     "Task thiếu thông tin": {
@@ -66,23 +66,23 @@ export function dashboardHelp(title: string): DashboardHelp {
     },
     "Leaderboard thời gian": {
       purpose: "Xếp hạng tải công việc dự kiến theo nhân sự.",
-      calculation: "Cộng toàn bộ Số phút dự kiến của task vào từng Assignee. Thanh được tách thành task trong kỳ đang hoạt động, carry-in và nhóm To Do/Pending-Cancel; ba nhóm không đếm trùng. Task nhiều người được cộng nguyên số phút cho từng người.",
-      example: "Một người có tổng 4.000 phút gồm 2.500 phút task trong kỳ, 1.000 phút carry-in và 500 phút To Do/Pending-Cancel → lần lượt 62,5%, 25% và 12,5%.",
+      calculation: "Cộng Số phút dự kiến của task vào từng Assignee, đã loại Pending / Cancel. Thanh tách ba đoạn không đếm trùng: task bắt đầu trong kỳ đã làm, task bắt đầu trong kỳ còn To Do, và carry-in bàn giao (bắt đầu trước kỳ, Ngày Kiểm Duyệt trong kỳ). Số bên phải và thứ hạng chỉ tính hai đoạn đầu; phút carry-in ghi riêng dưới dạng “+… carry-in” và không cộng vào. Task nhiều người được cộng nguyên số phút cho từng người.",
+      example: "Một người có 2.500 phút task trong kỳ đã làm, 500 phút còn To Do và 1.000 phút carry-in → số bên phải là 3.000 phút, kèm “+1.000 phút carry-in”.",
     },
     "Tiến độ hoàn thành": {
       purpose: "Theo dõi tiến độ từng Bộ Sưu Tập của tháng đã chọn.",
-      calculation: "Chỉ lấy task có ô BST chứa tháng đã chọn và loại task có trạng thái Pending / Cancel. Done gồm Done, Kinh Doanh Done và Skip có BOD DUYỆT = Duyệt (Skip là bỏ qua bước Checking); Skip có BOD DUYỆT khác Duyệt, kể cả ô trống, là chưa Done. Vòng task = task Done ÷ tổng task hợp lệ; vòng phút = phút dự kiến của task Done ÷ tổng phút dự kiến hợp lệ. Bảng phân rã: phần chưa Done của từng BST được nhóm theo Trạng thái hiện tại × Công đoạn của chính task; mọi % chia cho tổng task (hoặc phút) của BST đang chọn nên Done + các trạng thái = 100%.",
+      calculation: "Tính cho cả tháng BST, không theo bộ lọc ngày. Khi chưa chọn, dashboard lấy tháng của ngày cuối kỳ báo cáo (không có thì tháng gần nhất trước đó). Chỉ lấy task có ô BST chứa tháng đã chọn và loại task có trạng thái Pending / Cancel. Done gồm Done, Kinh Doanh Done và Skip có BOD DUYỆT = Duyệt (Skip là bỏ qua bước Checking); Skip có BOD DUYỆT khác Duyệt, kể cả ô trống, là chưa Done. Vòng task = task Done ÷ tổng task hợp lệ; vòng phút = phút dự kiến của task Done ÷ tổng phút dự kiến hợp lệ. Bảng phân rã: phần chưa Done của từng BST được nhóm theo Trạng thái hiện tại × Công đoạn của chính task; mọi % chia cho tổng task (hoặc phút) của BST đang chọn nên Done + các trạng thái = 100%.",
       example: "BST 08.2026 có 100 task, 80 Done → 80%. Nếu 8.000/10.000 phút thuộc task Done → 80% theo phút. BST A 65% Done, 35% chưa Done có thể gồm Edit · To Do 20%, Graphic Design · To Do 10%, Edit · In Progress 5%.",
       note: "Task Pending / Cancel không xuất hiện trong tổng, phần Done, tổng phút, BST con, bảng phân rã hoặc bảng dẫn chứng. Skip vẫn là task thật: đã BOD Duyệt thì nằm trong Done, còn lại hiện thành trạng thái Skip · BOD chưa duyệt. Task thuộc nhiều BST được tính ở từng BST con nhưng chỉ một lần ở dòng cả tháng. Nhấn tên BST để đổi bảng phân rã; nhấn một đoạn trên thanh hoặc một ô trong bảng để mở danh sách task. Nhấn Chưa Done để xem các task còn lại (đã loại Done, Kinh Doanh Done và Skip được BOD Duyệt).",
     },
     "Số task thực hiện & số lần trả về": {
       purpose: "So sánh khối lượng thực hiện và phản hồi theo từng nhân sự.",
-      calculation: "Tổng task là hợp khử trùng của task bắt đầu, carry-in bàn giao theo Ngày Kiểm Duyệt và carry-in hoàn thành theo Ngày Hoàn Thành. Cột trả về đếm số lần trả (mỗi dòng sheet 2.9 có Thời Điểm trong kỳ là 1 lần). Dòng có Nguồn Trả = BOD là BOD Không Duyệt; các dòng còn lại xếp theo Reject By: Hiếu → Hiếu Trả Về; Thùy An, Boss BB, Thu Trang, Media Planner → Lead Trả Về; Thúy Sang → Kinh Doanh Reject. Reject do nhân sự tự bấm hoặc để trống bị loại. Task nhiều assignee được tính cho từng người.",
+      calculation: "Tổng task gồm task bắt đầu trong kỳ, carry-in bàn giao theo Ngày Kiểm Duyệt và carry-in hoàn thành theo Ngày Hoàn Thành. Cột trả về đếm số lần trả (mỗi dòng sheet 2.9 có Thời Điểm trong kỳ là 1 lần). Dòng có Nguồn Trả = BOD là BOD Không Duyệt; các dòng còn lại xếp theo Reject By: Hiếu → Hiếu Trả Về; Thùy An, Boss BB, Thu Trang, Media Planner → Lead Trả Về; Thúy Sang → Kinh Doanh Reject. Reject do nhân sự tự bấm hoặc để trống bị loại. Task nhiều assignee được tính cho từng người.",
       example: "Task của An bị Hiếu trả 1 lần, Boss BB bấm BOD KHÔNG DUYỆT 1 lần rồi sau đó DUYỆT → An có 1 Hiếu Trả Về và 1 BOD Không Duyệt; lần BOD vẫn được giữ dù task đã được duyệt lại.",
     },
     "Tình trạng task": {
       purpose: "Biểu đồ cơ cấu task theo trạng thái hiện tại như In Progress, Checking, Reviewing hoặc Done.",
-      calculation: "Chọn Bắt đầu trong kỳ, Carry-in bàn giao, Carry-in hoàn thành hoặc Tổng hợp khử trùng. Tùy chọn Trừ Outsource áp dụng độc lập.",
+      calculation: "Mặc định chỉ lấy task bắt đầu trong kỳ. Có thể đổi sang chỉ carry-in bàn giao, chỉ carry-in hoàn thành, hoặc gồm cả carry-in (mỗi task đếm một lần). Tùy chọn Trừ Outsource áp dụng độc lập. Màu cố định theo trạng thái.",
       example: "Trong 200 task của phạm vi chọn có 80 Done → lát Done là 80 task, tương đương 40%.",
     },
     "Đánh giá bàn giao": {
@@ -97,13 +97,13 @@ export function dashboardHelp(title: string): DashboardHelp {
     },
     "Tuân thủ ngày bàn giao": {
       purpose: "Đánh giá task có được chuyển sang kiểm duyệt trước hoặc đúng hạn bàn giao hay không.",
-      calculation: "Áp dụng từ 15/06/2026. Quay/Chụp có hạn 14:00 ngày thứ hai sau Ngày Bắt Đầu; nếu hạn rơi vào Chủ nhật hoặc ngày nghỉ lễ thì chuyển sang ngày làm việc kế tiếp. Công đoạn khác giữ hạn cuối Ngày Bắt Đầu. Mốc bàn giao là Ngày Bàn Giao Lần Đầu; task chưa có mốc này (trước 22/09/2026) dùng Ngày Kiểm Duyệt. Mẫu số chỉ gồm task đã bàn giao đủ dữ liệu; tử số là task bàn giao không vượt quá hạn.",
+      calculation: "Áp dụng từ 15/06/2026. Quay/Chụp có hạn 14:00 ngày thứ hai sau Ngày Bắt Đầu; nếu hạn rơi vào Chủ nhật hoặc ngày nghỉ lễ thì chuyển sang ngày làm việc kế tiếp. Công đoạn khác giữ hạn cuối Ngày Bắt Đầu. Mốc bàn giao là Ngày Bàn Giao Lần Đầu; task chưa có mốc này (trước 22/09/2026) dùng Ngày Kiểm Duyệt. Mẫu số chỉ gồm task đã bàn giao đủ dữ liệu; tử số là task bàn giao không vượt quá hạn. Mặc định chỉ tính task bắt đầu trong kỳ, carry-in không nằm trong tỷ lệ.",
       example: "Task Chụp bắt đầu 01/03 có hạn bàn giao 14:00 ngày 03/03. Bàn giao lần đầu lúc 14:00 là đúng hạn; 14:01 là trễ hạn. Bị trả về rồi nộp lại sau hạn vẫn giữ kết quả đúng hạn.",
       note: "Task chưa bàn giao không nằm trong mẫu số tỷ lệ đúng/trễ nhưng sẽ được phân loại quá hạn ngay khi mốc đánh giá vượt quá hạn bàn giao. Task Pending/Cancel và Archived không được tính.",
     },
     "Tuân thủ hạn hoàn thành": {
       purpose: "Đánh giá toàn bộ task có hoàn thành trước hạn quy trình hay không.",
-      calculation: "Quay/Chụp có hạn hoàn thành lúc 14:00 ngày thứ ba sau Ngày Bắt Đầu; nếu hạn rơi vào Chủ nhật hoặc ngày nghỉ lễ thì chuyển sang ngày làm việc kế tiếp. Công đoạn khác giữ hạn cuối ngày làm việc kế tiếp sau Ngày Bắt Đầu. Done/Kinh Doanh Done được so với Ngày Hoàn Thành.",
+      calculation: "Quay/Chụp có hạn hoàn thành lúc 14:00 ngày thứ ba sau Ngày Bắt Đầu; nếu hạn rơi vào Chủ nhật hoặc ngày nghỉ lễ thì chuyển sang ngày làm việc kế tiếp. Công đoạn khác giữ hạn cuối ngày làm việc kế tiếp sau Ngày Bắt Đầu. Done/Kinh Doanh Done được so với Ngày Hoàn Thành. Mặc định chỉ tính task bắt đầu trong kỳ.",
       example: "Task Quay bắt đầu 01/03 có hạn bàn giao 14:00 ngày 03/03 và hạn hoàn thành 14:00 ngày 04/03.",
       note: "Kết quả toàn quy trình còn chịu ảnh hưởng của người kiểm duyệt; không dùng riêng để quy trách nhiệm cho người thực hiện.",
     },
@@ -115,12 +115,12 @@ export function dashboardHelp(title: string): DashboardHelp {
     },
     "Task theo Type": {
       purpose: "Biểu đồ số lượng task được phân loại theo cột Type.",
-      calculation: "Lấy task thuộc bộ lọc chung rồi nhóm theo Type; một task được tính một lần. Type rỗng được gom vào Chưa xác định.",
+      calculation: "Lấy task theo phạm vi chọn (mặc định bắt đầu trong kỳ) rồi nhóm theo Type; một task được tính một lần. Type rỗng được gom vào Chưa xác định.",
       example: "Type Social có 45 trong tổng 150 task → cột Social là 45 task.",
     },
     "Task theo công đoạn": {
       purpose: "Biểu đồ cơ cấu task theo công đoạn sản xuất hoặc xử lý.",
-      calculation: "Lấy task theo phạm vi chọn, có thể trừ outsource, rồi nhóm theo cột Công đoạn.",
+      calculation: "Lấy task theo phạm vi chọn (mặc định bắt đầu trong kỳ), có thể trừ outsource, rồi nhóm theo cột Công đoạn.",
       example: "Graphic Design có 80 trên 200 task → lát này là 80 và 40%.",
     },
     "Task Outsource": {
@@ -130,12 +130,12 @@ export function dashboardHelp(title: string): DashboardHelp {
     },
     "Cycle time theo ngày": {
       purpose: "Đo số ngày lịch từ Ngày Bắt Đầu đến Ngày Hoàn Thành.",
-      calculation: "Chỉ lấy task đã hoàn thành trong bộ lọc và có đủ hai ngày; xếp vào các khoảng ngày trên biểu đồ.",
+      calculation: "Chỉ lấy task có Ngày Hoàn Thành trong bộ lọc và có đủ hai ngày (gồm cả task bắt đầu trước kỳ); xếp vào năm khoảng ngày theo thứ tự tăng dần, nhóm trống vẫn hiện số 0.",
       example: "Bắt đầu 01/08, hoàn thành 04/08 → cycle time 3 ngày.",
     },
     "Aging task đang mở": {
       purpose: "Nhận diện task mở lâu tính đến Mốc task tồn đang chọn.",
-      calculation: "Dùng đúng tập task tồn trước ngày mốc: chưa kiểm duyệt tại mốc hoặc đã kiểm duyệt nhưng hiện vẫn In Progress. Aging = Mốc task tồn − Ngày Bắt Đầu.",
+      calculation: "Dùng đúng tập task tồn trước ngày mốc: chưa kiểm duyệt tại mốc hoặc đã kiểm duyệt nhưng hiện vẫn In Progress. Aging = Mốc task tồn − Ngày Bắt Đầu. Các nhóm xếp theo thứ tự tăng dần, nhóm trống vẫn hiện số 0.",
       example: "Chọn mốc 11/08, task bắt đầu 01/08 và đến hết 10/08 chưa kiểm duyệt → Aging 10 ngày.",
       note: "Không tính Outsource, Trainning, Pending/Cancel và Archived. Đây là tuổi task theo các mốc ngày trong file, không phải thời gian thực tế nhân sự thao tác.",
     },
@@ -177,7 +177,7 @@ export function dashboardHelp(title: string): DashboardHelp {
     return {
       title,
       purpose: "Đánh giá tỷ lệ task map được với bảng định mức 1.7.",
-      calculation: "Số task tìm được định mức theo Format Type + Công đoạn ÷ tổng task cần kiểm tra.",
+      calculation: "Số task tìm được định mức theo Format Type + Công đoạn ÷ tổng task cần kiểm tra. Chỉ xét task bắt đầu trong kỳ.",
       example: "Map được 80 trên 100 task → coverage 80%.",
     };
   }

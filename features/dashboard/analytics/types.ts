@@ -75,6 +75,7 @@ export type PieMetricSet = {
   handoff: PieDatum[];
   overall: PieDatum[];
   stages: PieDatum[];
+  types: PieDatum[];
   outsource: PieDatum[];
   videoFormats: PieDatum[];
   videoTypes: PieDatum[];

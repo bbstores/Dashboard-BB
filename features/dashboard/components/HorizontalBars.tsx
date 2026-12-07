@@ -14,6 +14,8 @@ export function HorizontalBars({
   headerAction,
   className = "",
   help,
+  ordered = false,
+  colorFor,
 }: {
   title: string;
   subtitle: string;
@@ -29,6 +31,9 @@ export function HorizontalBars({
   headerAction?: ReactNode;
   className?: string;
   help?: DashboardHelp;
+  /** Các dòng là nhóm có thứ tự cố định (khoảng ngày, khoảng phút): không đánh số hạng. */
+  ordered?: boolean;
+  colorFor?: (label: string, index: number) => string;
 }) {
   const max = Math.max(...rows.map((row) => row.value), 1);
   const VISIBLE_ROWS = 15;
@@ -52,20 +57,22 @@ export function HorizontalBars({
           row.waiting !== undefined,
       ) && (
         <div className="stackedLegend">
-          <span><i className="startedSegment" />Task trong kỳ</span>
-          <span><i className="carriedSegment" />Carry-in bàn giao trong kỳ</span>
-          <span><i className="waitingSegment" />To Do / Pending-Cancel</span>
+          <span><i className="startedSegment" />Bắt đầu trong kỳ, đã làm</span>
+          <span><i className="waitingSegment" />Bắt đầu trong kỳ, còn To Do</span>
+          <span><i className="carriedSegment" />Carry-in bàn giao (không cộng vào số bên phải)</span>
         </div>
       )}
       <div className="horizontalBars">
         {rows.slice(0, VISIBLE_ROWS).map((row, index) => (
           <button
             type="button"
-            className={`horizontalRow ${onSelect ? "interactive" : ""}`}
+            className={`horizontalRow ${ordered ? "orderedRow" : ""} ${onSelect ? "interactive" : ""}`}
             key={row.label}
             onClick={() => onSelect?.(row.label, "total")}
           >
-            <span className="rank">{String(index + 1).padStart(2, "0")}</span>
+            {!ordered && (
+              <span className="rank">{String(index + 1).padStart(2, "0")}</span>
+            )}
             <span className="barLabel" title={row.label}>{row.label}</span>
             <div className="barTrack">
               {row.started !== undefined ||
@@ -113,7 +120,12 @@ export function HorizontalBars({
                   />
                 </span>
               ) : (
-                <i style={{ width: `${Math.max(2, (row.value / max) * 100)}%` }} />
+                <i
+                  style={{
+                    width: `${row.value ? Math.max(2, (row.value / max) * 100) : 0}%`,
+                    background: colorFor?.(row.label, index),
+                  }}
+                />
               )}
             </div>
             <strong
@@ -121,7 +133,12 @@ export function HorizontalBars({
               data-tooltip={tooltip?.(row.value)}
               tabIndex={tooltip ? 0 : undefined}
             >
-              {format(row.value)}
+              {format(row.value - (row.carried ?? 0))}
+              {Boolean(row.carried) && (
+                <small className="carryNote">
+                  +{format(row.carried ?? 0)} carry-in
+                </small>
+              )}
             </strong>
             {(row.started !== undefined ||
               row.carried !== undefined ||
@@ -130,7 +147,7 @@ export function HorizontalBars({
                 <b>{row.label}</b>
                 <span>
                   <i className="startedSegment" />
-                  Task trong kỳ
+                  Bắt đầu trong kỳ, đã làm
                   <strong>{format(row.started ?? 0)}</strong>
                   <small>{formatPercent(row.started ?? 0, row.value)}</small>
                 </span>
@@ -142,7 +159,7 @@ export function HorizontalBars({
                 </span>
                 <span>
                   <i className="waitingSegment" />
-                  To Do / Pending-Cancel
+                  Bắt đầu trong kỳ, còn To Do
                   <strong>{format(row.waiting ?? 0)}</strong>
                   <small>{formatPercent(row.waiting ?? 0, row.value)}</small>
                 </span>

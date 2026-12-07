@@ -13,13 +13,17 @@ import type {
 } from "../model/types";
 import { calculateBacklogBreakdown } from "./calculateBacklog";
 import { calculateAssigneeStageProfiles } from "./calculateAssigneeStageProfiles";
-import { calculateCollections } from "./calculateCollections";
+import {
+  calculateCollections,
+  defaultCollectionMonth,
+} from "./calculateCollections";
 import { calculateCosts } from "./calculateCosts";
 import { calculateLeaderboard } from "./calculateLeaderboard";
 import {
   calculateMediaCapacity,
   type MediaCapacityStats,
 } from "./calculateMediaCapacity";
+import { calculatePeriodComparison } from "./calculatePeriodSummary";
 import { calculatePieMetrics } from "./calculatePieMetrics";
 import { calculateSla } from "./calculateSla";
 import { calculateStaffStats } from "./calculateStaffStats";
@@ -46,15 +50,23 @@ export function calculateDashboardStats(
     selection.classified,
     dateWindow,
   );
-  const collections = calculateCollections(
-    data.tasks,
-    collectionMonth,
-  );
   const backlogCutoff =
     inputDate(backlogDate, true) ?? endOfDay(new Date());
   const { backlogTasks, attentionTasks: backlogAttentionTasks } =
     calculateBacklogBreakdown(data.tasks, backlogCutoff);
   const reportingDate = dateWindow.to ?? endOfDay(new Date());
+  // Chưa chọn tháng thì lấy tháng của kỳ báo cáo, để khối BST không trống.
+  const selectedCollections = calculateCollections(
+    data.tasks,
+    collectionMonth,
+  );
+  const effectiveCollectionMonth =
+    collectionMonth ||
+    defaultCollectionMonth(selectedCollections.months, reportingDate);
+  const collections =
+    effectiveCollectionMonth === collectionMonth
+      ? selectedCollections
+      : calculateCollections(data.tasks, effectiveCollectionMonth);
   const pieTaskSets: Record<PieScope, typeof data.tasks> = {
     started: selection.startedInWindow.map((item) => item.task),
     inspectionCarry: selection.inspectionCarryIntoWindow.map(
@@ -71,15 +83,23 @@ export function calculateDashboardStats(
     reportingDate,
     ...staff,
     ...collections,
+    collectionMonth: effectiveCollectionMonth,
     costs: calculateCosts(data.tasks, data.costs, dateWindow),
     mediaCapacity:
       mediaCapacityOverride ?? calculateMediaCapacity(data, reportingDate),
     backlogTasks,
     backlogAttentionTasks,
     pieMetrics: calculatePieMetrics(pieTaskSets, reportingDate),
+    periodSummary: calculatePeriodComparison(
+      data,
+      dateWindow,
+      reportingDate,
+    ),
+    // Tỷ lệ đúng hạn và độ phủ định mức chỉ tính task bắt đầu trong kỳ;
+    // carry-in được báo riêng nên không được lẫn vào mẫu số.
     sla: calculateSla(
       data,
-      selection.selectedTasks,
+      pieTaskSets.started,
       dateWindow,
       backlogCutoff,
       reportingDate,

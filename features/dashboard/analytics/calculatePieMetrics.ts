@@ -1,6 +1,7 @@
 import {
   groupCount,
   isGraphicPublication,
+  isStoppedTask,
   isVideoPublication,
   outsourceName,
 } from "../model/taskUtils";
@@ -15,6 +16,13 @@ function calculateMetricSet(
   tasks: Task[],
   reportingDate: Date,
 ): PieMetricSet {
+  // Sản lượng ấn phẩm không tính task đã hủy hoặc lưu trữ.
+  const videoTasks = tasks.filter(
+    (task) => isVideoPublication(task) && !isStoppedTask(task),
+  );
+  const graphicTasks = tasks.filter(
+    (task) => isGraphicPublication(task) && !isStoppedTask(task),
+  );
   return {
     tasks,
     status: groupCount(tasks, (task) => task.status),
@@ -27,26 +35,15 @@ function calculateMetricSet(
       (task) => evaluateOverall(task, reportingDate).label,
     ),
     stages: groupCount(tasks, (task) => task.stage),
+    types: groupCount(tasks, (task) => task.type),
     outsource: groupCount(
       tasks.filter((task) => Boolean(task.outsource)),
       outsourceName,
     ),
-    videoFormats: groupCount(
-      tasks.filter(isVideoPublication),
-      (task) => task.formatType,
-    ),
-    videoTypes: groupCount(
-      tasks.filter(isVideoPublication),
-      (task) => task.type,
-    ),
-    graphicFormats: groupCount(
-      tasks.filter(isGraphicPublication),
-      (task) => task.formatType,
-    ),
-    graphicTypes: groupCount(
-      tasks.filter(isGraphicPublication),
-      (task) => task.type,
-    ),
+    videoFormats: groupCount(videoTasks, (task) => task.formatType),
+    videoTypes: groupCount(videoTasks, (task) => task.type),
+    graphicFormats: groupCount(graphicTasks, (task) => task.formatType),
+    graphicTypes: groupCount(graphicTasks, (task) => task.type),
   };
 }
 

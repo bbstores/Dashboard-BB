@@ -14,6 +14,8 @@ import { DashboardHero } from "./components/DashboardHero";
 import { DashboardKpis } from "./components/DashboardKpis";
 import { ComparisonDashboard } from "./components/ComparisonDashboard";
 import { EmptyDashboard } from "./components/EmptyDashboard";
+import { MediaMethodNote } from "./components/MediaMethodNote";
+import { MediaPeriodSummary } from "./components/MediaPeriodSummary";
 import { DetailDrawer } from "./dialogs/DetailDrawer";
 import { PercentileDialog } from "./dialogs/PercentileDialog";
 import { SaveReportDialog } from "./dialogs/SaveReportDialog";
@@ -28,6 +30,7 @@ import type { PostingNorm, ReportDepartment, SavedReport } from "./model/types";
 import { useSavedReports } from "./saved-reports/useSavedReports";
 import { CollectionSection } from "./sections/CollectionSection";
 import { MediaCapacitySection } from "./sections/MediaCapacitySection";
+import { MEDIA_SECTIONS } from "./sections/mediaSections";
 import { OverviewSection } from "./sections/OverviewSection";
 import { PeopleSection } from "./sections/PeopleSection";
 import { PostingSection } from "./sections/PostingSection";
@@ -116,6 +119,7 @@ export function Dashboard() {
               hasDateFilter={Boolean(filters.dateFrom || filters.dateTo)}
               department={dialogs.dashboardDepartment}
               showBacklogDate={dialogs.dashboardDepartment === "media"}
+              sections={dialogs.dashboardDepartment === "media" ? MEDIA_SECTIONS : undefined}
               onDateFromChange={filters.setDateFrom}
               onDateToChange={filters.setDateTo}
               onBacklogDateChange={filters.setBacklogDate}
@@ -124,36 +128,20 @@ export function Dashboard() {
             />
             {dialogs.dashboardDepartment === "media" ? (
               <>
-                <DashboardKpis
-                  viewModel={{
-                    selectedTasks: analytics.selectedTasks,
-                    startedInWindow: analytics.startedInWindow,
-                    inspectionCarryIntoWindow:
-                      analytics.inspectionCarryIntoWindow,
-                    completionCarryIntoWindow:
-                      analytics.completionCarryIntoWindow,
-                    missingEither: analytics.missingEither,
-                    missingStartOnly: analytics.missingStartOnly,
-                    missingAssigneeOnly: analytics.missingAssigneeOnly,
-                    missingBoth: analytics.missingBoth,
-                    untitledTaskCount: analytics.untitledTaskCount,
-                    backlogTasks: analytics.backlogTasks,
-                    backlogAttentionTasks:
-                      analytics.backlogAttentionTasks,
-                    backlogTotal: analytics.backlogTotal,
-                  }}
-                  allTasks={workbook.data.tasks}
+                <MediaPeriodSummary
+                  viewModel={analytics.periodSummary}
+                  taskByCode={analytics.taskByCode}
                   backlogDate={filters.appliedBacklogDate}
+                  backlogTasks={analytics.backlogTasks}
                   onOpenDetail={dialogs.setDetail}
                 />
                 <section className="dashboardGrid">
                   <OverviewSection
                     viewModel={{
                       reportingDate: analytics.reportingDate,
-                      types: analytics.types,
                       costs: analytics.costs,
-                      selectedTasks: analytics.selectedTasks,
                       metrics: {
+                        types: chartMetrics("types"),
                         status: chartMetrics("status"),
                         handoff: chartMetrics("handoff"),
                         overall: chartMetrics("overall"),
@@ -162,6 +150,7 @@ export function Dashboard() {
                       },
                     }}
                     scopes={{
+                      types: filters.chartScope("types"),
                       status: filters.chartScope("status"),
                       handoff: filters.chartScope("handoff"),
                       overall: filters.chartScope("overall"),
@@ -198,7 +187,7 @@ export function Dashboard() {
                       collectionTasks: analytics.collectionTasks,
                       childCollections: analytics.childCollections,
                     }}
-                    collectionMonth={filters.collectionMonth}
+                    collectionMonth={analytics.collectionMonth}
                     onCollectionMonthChange={
                       filters.setCollectionMonth
                     }
@@ -228,6 +217,7 @@ export function Dashboard() {
                     viewModel={analytics.mediaCapacity}
                     globalDateFrom={filters.appliedDateFrom}
                     globalDateTo={filters.appliedDateTo}
+                    defaultCollapsed
                     onOpenDetail={dialogs.setDetail}
                   />
                   <SlaSection
@@ -238,20 +228,19 @@ export function Dashboard() {
                       backlogTasks: analytics.backlogTasks,
                     }}
                     backlogDate={filters.appliedBacklogDate}
+                    defaultCollapsed
                     onOpenDetail={dialogs.setDetail}
                     onOpenPercentile={dialogs.setPercentileDetail}
                   />
                 </section>
-                <section className="logicNote">
-                  <span>LOGIC TEST V0.1</span>
-                  <p>
-                    &quot;Tổng task trong kỳ&quot; là hợp khử trùng của task
-                    có Ngày Bắt Đầu, Ngày Kiểm Duyệt carry-in hoặc Ngày Hoàn
-                    Thành carry-in nằm trong bộ lọc. Ngày Kiểm Duyệt phản ánh
-                    mốc người làm bàn giao; Ngày Hoàn Thành phản ánh toàn quy
-                    trình và có ảnh hưởng của người đánh giá.
-                  </p>
-                </section>
+                <DashboardKpis
+                  viewModel={analytics}
+                  allTasks={workbook.data.tasks}
+                  backlogDate={filters.appliedBacklogDate}
+                  dateWindow={filters.dateWindow}
+                  onOpenDetail={dialogs.setDetail}
+                />
+                <MediaMethodNote />
               </>
             ) : (
               <section className="dashboardGrid businessDashboard">

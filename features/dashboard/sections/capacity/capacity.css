@@ -34,7 +34,7 @@
 }
 .mediaCapacityHeader p {
   color: #c6d4cf;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   margin: 10px 0 0;
   max-width: 720px;
@@ -66,7 +66,7 @@
 }
 .capacityLockSummary > span {
   color: #d9ff72;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: .12em;
 }
@@ -75,7 +75,7 @@
 }
 .capacityLockSummary > small {
   color: #bdcec7;
-  font-size: 9px;
+  font-size: 12px;
 }
 .capacityFlowIntro,
 .capacityWorkloadIntro {
@@ -94,7 +94,7 @@
 .capacityFlowIntro p,
 .capacityWorkloadIntro p {
   color: #b9cac3;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.55;
   margin: 0;
   max-width: 450px;
@@ -166,7 +166,7 @@
 }
 .capacityFlowPrimary > span {
   color: #d7e3df;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .capacityFlowPrimary .capacityBandStatus {
@@ -175,7 +175,7 @@
 }
 .capacityFlowP50 {
   color: #d9ff72;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 850;
   margin: 11px 0 0;
 }
@@ -192,13 +192,13 @@
 }
 .capacityForecast span {
   color: #b9cac3;
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: .08em;
 }
 .capacityForecast strong {
   color: #d9ff72;
-  font-size: 10px;
+  font-size: 12px;
 }
 .capacityQuantityBand {
   align-items: center;
@@ -206,7 +206,7 @@
   border-radius: 10px;
   color: #aebfb8;
   display: flex;
-  font-size: 8px;
+  font-size: 12px;
   gap: 6px;
   justify-content: space-between;
   margin-top: 10px;
@@ -214,7 +214,7 @@
 }
 .capacityQuantityBand strong {
   color: #fff;
-  font-size: 9px;
+  font-size: 12px;
 }
 .capacityFlowBreakdown {
   border-top: 1px solid rgba(255, 255, 255, .12);
@@ -232,7 +232,7 @@
   cursor: pointer;
   display: flex;
   font: inherit;
-  font-size: 9px;
+  font-size: 12px;
   gap: 7px;
   padding: 3px 4px;
   text-align: left;
@@ -274,7 +274,7 @@
 .capacityEvidenceHint {
   color: #d9ff72;
   display: block;
-  font-size: 8px;
+  font-size: 12px;
   margin-top: 15px;
 }
 .capacityBaselineEvidence {
@@ -283,7 +283,7 @@
   border-top: 1px solid rgba(255, 255, 255, .12);
   color: #aee1d2;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 850;
   margin-top: 14px;
   padding: 11px 0 0;
@@ -313,7 +313,7 @@
 .capacityTypeDateFilters label {
   color: #aebfb8;
   display: grid;
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 850;
   gap: 5px;
   letter-spacing: .05em;
@@ -325,13 +325,13 @@
   border-radius: 9px;
   color: #fff;
   font: inherit;
-  font-size: 9px;
+  font-size: 12px;
   min-height: 34px;
   padding: 0 9px;
 }
 .capacityTypeDateFilters > span {
   color: #aebfb8;
-  font-size: 10px;
+  font-size: 12px;
   padding-bottom: 10px;
 }
 .capacityTypeDateFilters > button {
@@ -340,7 +340,7 @@
   border-radius: 9px;
   color: #d9ff72;
   cursor: pointer;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 900;
   min-height: 34px;
   padding: 0 10px;
@@ -354,7 +354,7 @@
   border-bottom: 1px solid rgba(255, 255, 255, .12);
   color: #aebfb8;
   display: flex;
-  font-size: 8px;
+  font-size: 12px;
   gap: 16px;
   justify-content: space-between;
   margin-top: 16px;
@@ -392,7 +392,7 @@
 }
 .capacityCompositeBaseline > button span {
   color: #aee1d2;
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: .08em;
 }
@@ -405,11 +405,11 @@
 }
 .capacityCompositeBaseline > button small {
   color: #b9cac3;
-  font-size: 8px;
+  font-size: 12px;
 }
 .capacityCompositeBaseline > p {
   color: #aebfb8;
-  font-size: 8px;
+  font-size: 12px;
   grid-column: 1 / -1;
   line-height: 1.5;
   margin: 0;
@@ -445,17 +445,17 @@
   gap: 3px;
 }
 .capacityTypeName strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 .capacityTypeName small,
 .capacityTypeMetric small {
   color: #aebfb8;
-  font-size: 7px;
+  font-size: 12px;
 }
 .capacityTypeName > i {
   align-self: start;
   border-radius: 999px;
-  font-size: 6px;
+  font-size: 11px;
   font-style: normal;
   font-weight: 900;
   letter-spacing: .05em;
@@ -477,7 +477,7 @@
 }
 .capacityTypeName > em {
   color: #f3c6bd;
-  font-size: 6px;
+  font-size: 12px;
   font-style: normal;
 }
 .capacityTypeBar {
@@ -502,7 +502,7 @@
 }
 .capacityTypeEmpty {
   color: #aebfb8;
-  font-size: 9px;
+  font-size: 12px;
   margin: 18px 0 0;
 }
 .capacityStaffContributionCard {
@@ -514,7 +514,7 @@
 }
 .capacityStaffContributionCard .capacityCardHeader > div:first-child > p {
   color: #aebfb8;
-  font-size: 8px;
+  font-size: 12px;
   margin: 7px 0 0;
 }
 .capacityStaffContributionTools {
@@ -529,7 +529,7 @@
   border-radius: 10px;
   color: #d9ff72;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 900;
   list-style: none;
   min-width: 155px;
@@ -550,7 +550,7 @@
 }
 .capacitySessionDropdown > div > span {
   color: #d9ff72;
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .1em;
 }
@@ -561,7 +561,7 @@
   border-radius: 7px;
   color: #fff;
   cursor: pointer;
-  font-size: 7px;
+  font-size: 12px;
   padding: 7px 9px;
 }
 .capacitySessionDropdownOptions {
@@ -588,7 +588,7 @@
   border-radius: 4px;
   color: #174f3d;
   display: flex;
-  font-size: 8px;
+  font-size: 12px;
   font-style: normal;
   height: 14px;
   justify-content: center;
@@ -598,8 +598,8 @@
   background: #d9ff72;
 }
 .capacitySessionDropdownOptions > button > span { display: grid; gap: 2px; }
-.capacitySessionDropdownOptions strong { font-size: 8px; }
-.capacitySessionDropdownOptions small { color: #aebfb8; font-size: 7px; }
+.capacitySessionDropdownOptions strong { font-size: 12px; }
+.capacitySessionDropdownOptions small { color: #aebfb8; font-size: 12px; }
 .capacityStaffBarLegend {
   display: flex;
   flex-wrap: wrap;
@@ -613,7 +613,7 @@
   color: #d8e3df;
   cursor: pointer;
   display: flex;
-  font-size: 8px;
+  font-size: 12px;
   gap: 6px;
   padding: 2px 0;
 }
@@ -629,19 +629,19 @@
 .capacityStaffBarAxis,
 .capacityStaffBarSession,
 .capacityStaffBarDate,
-.capacityStaffBarAxisTitle { fill: #aebfb8; font-size: 9px; }
+.capacityStaffBarAxisTitle { fill: #aebfb8; font-size: 12px; }
 .capacityStaffBarSession { fill: #fff; font-weight: 800; }
-.capacityStaffBarDate { font-size: 8px; }
+.capacityStaffBarDate { font-size: 12px; }
 .capacityStaffBarAxisTitle {
   fill: #d9ff72;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .06em;
 }
 .capacityStaffBarPoint { cursor: pointer; outline: none; }
 .capacityStaffBarPoint text {
   fill: #fff4d0;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 850;
   paint-order: stroke;
   stroke: #174f3d;
@@ -682,7 +682,7 @@
   border-radius: 8px;
   color: #b9cac3;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 900;
   min-width: 54px;
   padding: 8px 11px;
@@ -754,7 +754,7 @@
 }
 .capacityBandStatus {
   border-radius: 999px;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: .06em;
   padding: 7px 10px;
@@ -778,7 +778,7 @@
 }
 .capacityMetricBody > p {
   color: #bdcec7;
-  font-size: 10px;
+  font-size: 12px;
   margin: 10px 0 0;
 }
 .capacityBullet {
@@ -816,13 +816,13 @@
 }
 .capacityReferenceCopy {
   color: #aebfb8;
-  font-size: 8px;
+  font-size: 12px;
   justify-content: space-between;
   margin-top: 8px;
 }
 .capacityReferenceCopy strong {
   color: #d9ff72;
-  font-size: 9px;
+  font-size: 12px;
 }
 .capacityP50Summary {
   align-items: center;
@@ -833,7 +833,7 @@
 }
 .capacityP50Summary small {
   color: #fff;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -856,7 +856,7 @@
   border: 0;
   color: #c1d0ca;
   display: inline-flex;
-  font-size: 9px;
+  font-size: 12px;
   gap: 6px;
   padding: 0;
   white-space: nowrap;
@@ -919,7 +919,7 @@
   border-radius: 7px;
   color: #afc1ba;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 900;
   min-height: 29px;
   padding: 0 10px;
@@ -937,7 +937,7 @@
 .capacityTrendCustomRange label {
   color: #aebfb8;
   display: grid;
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 850;
   gap: 4px;
   letter-spacing: .05em;
@@ -950,13 +950,13 @@
   color: #fff;
   color-scheme: dark;
   font: inherit;
-  font-size: 9px;
+  font-size: 12px;
   min-height: 32px;
   padding: 0 8px;
 }
 .capacityTrendCustomRange > span {
   color: #aebfb8;
-  font-size: 10px;
+  font-size: 12px;
   padding-bottom: 9px;
 }
 .capacityTrendRangeSummary {
@@ -968,11 +968,11 @@
 }
 .capacityTrendRangeSummary span {
   color: #b8c9c2;
-  font-size: 8px;
+  font-size: 12px;
 }
 .capacityTrendRangeSummary strong {
   color: #d9ff72;
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: .08em;
 }
 .capacityTrendScroller {
@@ -1008,7 +1008,7 @@
 .capacityAxisLabel,
 .capacityWeekLabel {
   fill: #aebfb8;
-  font-size: 8px;
+  font-size: 12px;
 }
 .capacityTrendLine {
   fill: none;
@@ -1061,7 +1061,7 @@
   stroke-dasharray: 3 2;
 }
 .capacityPointValue {
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 850;
   paint-order: stroke;
   stroke: #174f3d;
@@ -1085,7 +1085,7 @@
 }
 .capacityTrendEmpty {
   color: #bdcec7;
-  font-size: 10px;
+  font-size: 12px;
   margin: 0;
   padding: 48px 0 36px;
   text-align: center;
@@ -1102,7 +1102,7 @@
 }
 .capacitySegmentTotal span {
   color: #b9cac3;
-  font-size: 10px;
+  font-size: 12px;
 }
 .capacitySegments {
   background: rgba(255, 255, 255, .12);
@@ -1156,14 +1156,14 @@
 }
 .capacitySegmentLegend span {
   color: #c4d2cd;
-  font-size: 10px;
+  font-size: 12px;
 }
 .capacitySegmentLegend strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 .capacitySegmentLegend small {
   color: #d9ff72;
-  font-size: 9px;
+  font-size: 12px;
   text-align: right;
 }
 .capacityFeedbackMetric {
@@ -1183,7 +1183,7 @@
 }
 .capacityFeedbackMetric span {
   color: #d9ff72;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: .08em;
 }
@@ -1193,7 +1193,7 @@
 }
 .capacityFeedbackMetric small {
   color: #b9c9c3;
-  font-size: 8px;
+  font-size: 12px;
 }
 .capacityMethodNote {
   align-items: flex-start;
@@ -1205,20 +1205,20 @@
 .capacityMethodNote > span {
   color: #d9ff72;
   flex: 0 0 120px;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: .1em;
 }
 .capacityMethodNote p {
   color: #b9cac3;
   flex: 1;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.55;
   margin: 0;
 }
 .capacityMethodNote small {
   color: #91a69e;
-  font-size: 8px;
+  font-size: 12px;
   white-space: nowrap;
 }
 @media (max-width: 900px) {
