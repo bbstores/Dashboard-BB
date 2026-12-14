@@ -109,8 +109,16 @@ test("creates 2.19 rows for the models chosen on a shoot", async () => {
     const ok = (payload: unknown = {}) => new Response(JSON.stringify({ code: 0, ...(payload as object) }));
     const method = init?.method ?? "GET";
     if (url.includes("tenant_access_token")) return ok({ tenant_access_token: "t", expire: 7200 });
-    if (url.includes("/tables/tbl211/records/recShoot") && method === "GET") {
-      return ok({ data: { record: { record_id: "recShoot", fields: { "Mẫu": ["Mai Chi", "Hồng Thắm", "Khánh Quỳnh"] } } } });
+    if (url.includes("/tables/tbl211/records/search")) {
+      return ok({
+        data: {
+          has_more: false,
+          items: [
+            { record_id: "recOtherShoot", fields: { "Mẫu": ["Hồng Thắm"] } },
+            { record_id: "recShoot", fields: { "Mẫu": ["Mai Chi", "Hồng Thắm", "Khánh Quỳnh"] } },
+          ],
+        },
+      });
     }
     if (url.includes("/tables/tbl216/records/search")) {
       return ok({

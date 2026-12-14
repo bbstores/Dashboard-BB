@@ -11,7 +11,6 @@
 import {
   createBaseRecords,
   deleteBaseRecord,
-  getBaseRecord,
   getTenantAccessToken,
   searchBaseRecords,
   updateBaseRecord,
@@ -139,8 +138,10 @@ export async function handleShootCostSyncRequest(
     const accessToken = await getTenantAccessToken(config.appId, config.appSecret, fetchImpl, Date.now(), SYNC_TIMEOUT_MS);
     const base = { fetchImpl, accessToken, baseToken, timeoutMs: SYNC_TIMEOUT_MS };
 
-    const [shoot, staffRecords, costRecords] = await Promise.all([
-      getBaseRecord({ ...base, tableId: shootTableId, recordId }),
+    // Đọc một dòng 2.11 qua API GET bị Lark trả lỗi 1254002 (bảng nhiều cột công thức),
+    // nên đọc cột Mẫu của cả bảng bằng API tìm kiếm rồi lấy đúng dòng.
+    const [shoots, staffRecords, costRecords] = await Promise.all([
+      searchBaseRecords({ ...base, tableId: shootTableId, fieldNames: [SHOOT_MODELS] }),
       searchBaseRecords({
         ...base,
         tableId: staffTableId,
@@ -153,6 +154,9 @@ export async function handleShootCostSyncRequest(
         fieldNames: [COST_FIELD.shoot, COST_FIELD.kind, COST_FIELD.model, COST_FIELD.amount, COST_FIELD.payments, COST_FIELD.note],
       }),
     ]);
+
+    const shoot = shoots.find((record) => record.record_id === recordId);
+    if (!shoot) return { code: 404, result: "error", msg: `không tìm thấy ca ${recordId} ở 2.11` };
 
     const staff: Staff[] = staffRecords.map((record) => ({
       id: record.record_id,
