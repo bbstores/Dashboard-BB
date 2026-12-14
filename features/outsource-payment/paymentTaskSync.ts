@@ -9,6 +9,10 @@
 // 2.8 cho từng dòng 2.17 (cùng mang Tổng tiền). Để mỗi phiếu chi chỉ còn 1 dòng 2.8, dòng
 // của Details thứ nhất được giữ lại, các dòng sau được gộp link vào rồi xoá. Chỉ xoá dòng
 // chưa có dữ liệu nhập tay. Chỉ điền ô đang trống, không ghi đè.
+//
+// Từ 14/12/2026 chi phí ca quay nằm ở bảng 2.19 Chi Phí Theo Ca (mỗi dòng = 1 mẫu / makeup /
+// địa điểm của 1 ca). Phiếu chi có ô chọn nhiều "Chi Phí Theo Ca" (mã CP…), nên trả được cho
+// một người nhiều ca: các dòng 2.19 được gắn vào "Thuộc Chi Phí Ca Nào" của dòng 2.8.
 
 import {
   deleteBaseRecord,
@@ -21,6 +25,12 @@ import {
   type LarkRecord,
 } from "@/shared/lark/larkClient";
 import { cellText } from "@/features/outsource-payment/pendingTaskOptions";
+import {
+  COST_FIELD,
+  DEFAULT_COST_TABLE_ID,
+  UNPAID_STATUS,
+  costCodesIn,
+} from "@/features/shoot-cost/costTable";
 
 export type PaymentSyncConfig = {
   appId: string;
@@ -53,6 +63,8 @@ const FIELD = {
   shoots: "Thuộc Ca Quay Nào",
   skus: "Thuộc SKU nào",
   collections: "Bộ Sưu Tập",
+  costs: "Thuộc Chi Phí Ca Nào",
+  amount: "Số tiền đề xuất (VND)",
   category: "Hạng mục chi phí",
   // 2.17
   sourceId: "SourceID",
@@ -68,6 +80,10 @@ const FIELD = {
     "Details_Thanh Toán Khoản Dự Trù",
   ],
   paidTasks: "Task Thanh Toán",
+  // Ô chọn nhiều khoản 2.19 (external options). Tên chốt "Chi Phí Theo Ca"; tên khác có chứa
+  // cụm này cũng đọc được.
+  paidCosts: "Chi Phí Theo Ca",
+  payee: "Tên Người Thụ Hưởng",
   // 2.6, 2.11
   taskCode: "Công việc",
   shootName: "Tên Ca Quay",
@@ -206,8 +222,18 @@ export function readBudget(form: string | Widget[]): BudgetInfo {
 
 // ---- Phiếu kiểu mới: đọc thẳng các cột Media ở 2.17 ----
 
+// Mã CP… trong ô "Chi Phí Theo Ca" (2.17 lưu nhãn đầy đủ của lựa chọn, mã nằm trong nhãn).
+export function paidCostCodes(fields: Record<string, unknown>): string[] {
+  const key = normalize(FIELD.paidCosts);
+  const texts = Object.entries(fields)
+    .filter(([name]) => normalize(name).includes(key))
+    .flatMap(([, value]) => (Array.isArray(value) ? value.map(widgetText) : [widgetText(value)]));
+  return [...new Set(texts.flatMap(costCodesIn))];
+}
+
 type MediaPlan =
   | { status: "ok"; category: ItemCategory; taskCodes: string[]; shootNames: string[] }
+  | { status: "cost"; costCodes: string[] }
   | { status: "skip"; reason: string }
   | { status: "legacy"; category: ItemCategory };
 
@@ -238,6 +264,8 @@ export function readMediaFields(fields: Record<string, unknown>): MediaPlan {
     };
   }
   if (mediaKind.includes("ca quay")) {
+    const costCodes = paidCostCodes(fields);
+    if (costCodes.length > 0) return { status: "cost", costCodes };
     const category = categoryForItem(item);
     if (!category || category.kind !== "shoot") {
       return { status: "skip", reason: `phiếu ca quay chưa chọn khoản (đang là "${item || "trống"}")` };
@@ -365,6 +393,119 @@ async function mergeDuplicateRows(
   return { keepId, deleted };
 }
 
+// ---- Bảng 2.19 Chi Phí Theo Ca ----
+
+type CostRow = {
+  id: string;
+  code: string;
+  shootIds: string[];
+  kind: string;
+  payee: string;
+  amount: number;
+  status: string;
+};
+
+function costTableOf(fields: Record<string, unknown>): string {
+  return linkedTableId(fields[FIELD.costs]) ?? DEFAULT_COST_TABLE_ID;
+}
+
+async function readCostRows(base: Base, tableId: string): Promise<CostRow[]> {
+  const records = await searchBaseRecords({
+    ...base,
+    tableId,
+    fieldNames: [COST_FIELD.code, COST_FIELD.shoot, COST_FIELD.kind, COST_FIELD.payee, COST_FIELD.amount, COST_FIELD.status],
+  });
+  return records.map((record) => ({
+    id: record.record_id,
+    code: cellText(record.fields[COST_FIELD.code]).trim().toUpperCase(),
+    shootIds: linkedRecordIds(record.fields[COST_FIELD.shoot]),
+    kind: cellText(record.fields[COST_FIELD.kind]).trim(),
+    payee: cellText(record.fields[COST_FIELD.payee]).trim(),
+    amount: Number(cellText(record.fields[COST_FIELD.amount]).replace(/[^\d.-]/g, "")) || 0,
+    status: cellText(record.fields[COST_FIELD.status]).trim(),
+  }));
+}
+
+// Phiếu chọn 1 ca + 1 khoản: lấy dòng 2.19 chưa thanh toán cùng ca, cùng loại. Có nhiều dòng
+// (ca 2 mẫu) thì so tên người thụ hưởng với Người Nhận; vẫn không rõ thì không gắn.
+export function pickCostRow(rows: CostRow[], shootId: string, category: string, payee: string): string | null {
+  const candidates = rows.filter(
+    (row) =>
+      row.shootIds.includes(shootId) &&
+      normalize(row.kind) === normalize(category) &&
+      row.status === UNPAID_STATUS,
+  );
+  if (candidates.length === 1) return candidates[0].id;
+  const who = normalize(payee);
+  if (!who) return null;
+  const byPayee = candidates.filter((row) => {
+    const name = normalize(row.payee);
+    return name && (who.includes(name) || name.includes(who));
+  });
+  return byPayee.length === 1 ? byPayee[0].id : null;
+}
+
+function formatVnd(amount: number): string {
+  return `${new Intl.NumberFormat("vi-VN").format(amount)}đ`;
+}
+
+// Kiểm tra trước khi gắn: một phiếu chi chỉ có 1 người thụ hưởng; tổng tiền các khoản nên khớp phiếu.
+export function costWarnings(rows: CostRow[], paymentAmount: number | null): string[] {
+  const warnings: string[] = [];
+  const payees = [...new Set(rows.map((row) => row.payee).filter(Boolean))];
+  if (payees.length > 1) warnings.push(`các khoản thuộc nhiều người (${payees.join(", ")})`);
+  const total = rows.reduce((sum, row) => sum + row.amount, 0);
+  if (paymentAmount != null && Math.abs(total - paymentAmount) >= 1) {
+    warnings.push(`tổng các khoản ${formatVnd(total)} khác số tiền phiếu ${formatVnd(paymentAmount)}`);
+  }
+  if (rows.some((row) => row.amount === 0)) warnings.push("có khoản chưa nhập tiền ở 2.19");
+  return warnings;
+}
+
+async function linkCostRows(
+  base: Base,
+  paymentTableId: string,
+  payment: LarkRecord,
+  costCodes: string[],
+  deleted: string[],
+): Promise<SyncResult> {
+  const pf = payment.fields;
+  if (linkedRecordIds(pf[FIELD.costs]).length > 0 && cellText(pf[FIELD.category])) {
+    return skipped("dòng 2.8 đã có dữ liệu, không ghi đè", deleted);
+  }
+  const rows = await readCostRows(base, costTableOf(pf));
+  const byCode = new Map(rows.map((row) => [row.code, row]));
+  const chosen = costCodes.map((code) => byCode.get(code)).filter((row): row is CostRow => Boolean(row));
+  const missing = costCodes.filter((code) => !byCode.has(code));
+  if (chosen.length === 0) return skipped(`không tìm thấy khoản ${costCodes.join(", ")} ở 2.19`, deleted);
+
+  const update: Record<string, unknown> = {};
+  if (linkedRecordIds(pf[FIELD.costs]).length === 0) update[FIELD.costs] = chosen.map((row) => row.id);
+  if (linkedRecordIds(pf[FIELD.shoots]).length === 0) {
+    const shootIds = [...new Set(chosen.flatMap((row) => row.shootIds))];
+    if (shootIds.length > 0) update[FIELD.shoots] = shootIds;
+  }
+  const kinds = [...new Set(chosen.map((row) => row.kind).filter(Boolean))];
+  if (!cellText(pf[FIELD.category]) && kinds.length === 1) update[FIELD.category] = kinds[0];
+
+  const amountText = cellText(pf[FIELD.amount]).trim();
+  const warnings = costWarnings(chosen, amountText ? Number(amountText) : null);
+  if (kinds.length > 1) warnings.push(`nhiều loại khoản (${kinds.join(", ")}), chưa ghi Hạng mục chi phí`);
+  if (missing.length > 0) warnings.push(`không tìm thấy: ${missing.join(", ")}`);
+
+  if (Object.keys(update).length === 0) return skipped("dòng 2.8 đã có dữ liệu, không ghi đè", deleted);
+  await updateBaseRecord({ ...base, tableId: paymentTableId, recordId: payment.record_id, fields: update });
+  console.info("[payment-sync] chi phí ca", payment.record_id, JSON.stringify(update), warnings.join("; "));
+  return {
+    code: 0,
+    result: "updated",
+    msg: warnings.length ? `đã ghi; lưu ý: ${warnings.join("; ")}` : "đã ghi",
+    fields: update,
+    missing,
+    merged: deleted,
+  };
+}
+
 export async function handlePaymentSyncRequest(
   body: unknown,
   config: PaymentSyncConfig,
@@ -412,10 +553,14 @@ export async function handlePaymentSyncRequest(
     // 2. Xác định khoản và danh sách task / ca quay.
     const plan = readMediaFields(sync.fields);
     if (plan.status === "skip") return skipped(plan.reason, deleted);
+    if (plan.status === "cost") {
+      return await linkCostRows(base, paymentTableId, payment, plan.costCodes, deleted);
+    }
     const category = plan.category;
 
     const targetField = category.kind === "outsource" ? FIELD.tasks : FIELD.shoots;
-    if (linkedRecordIds(pf[targetField]).length > 0 && cellText(pf[FIELD.category])) {
+    const costsPending = category.kind === "shoot" && FIELD.costs in pf && linkedRecordIds(pf[FIELD.costs]).length === 0;
+    if (linkedRecordIds(pf[targetField]).length > 0 && cellText(pf[FIELD.category]) && !costsPending) {
       return skipped("dòng 2.8 đã có dữ liệu, không ghi đè", deleted);
     }
 
@@ -474,11 +619,20 @@ export async function handlePaymentSyncRequest(
       if (shootNames.length === 0) return skipped("phiếu chi không có ca quay", deleted);
       const shootTableId = linkedTableId(pf[FIELD.shoots]);
       if (!shootTableId) return { code: 500, result: "error", msg: "không xác định được bảng ca quay" };
-      if (linkedRecordIds(pf[FIELD.shoots]).length === 0) {
+      let shootIds = linkedRecordIds(pf[FIELD.shoots]);
+      if (shootIds.length === 0) {
         const shoots = await searchBaseRecords({ ...base, tableId: shootTableId, fieldNames: [FIELD.shootName] });
         const resolved = resolveRecords(shoots, FIELD.shootName, shootNames, normalize);
         missing = resolved.missing;
+        shootIds = resolved.ids;
         if (resolved.ids.length > 0) update[FIELD.shoots] = resolved.ids;
+      }
+      // Phiếu chọn 1 ca + khoản (kiểu cũ): gắn luôn dòng 2.19 nếu xác định được đúng 1 dòng.
+      // Cột "Thuộc Chi Phí Ca Nào" có từ 14/12/2026; API đọc dòng trả cả ô link rỗng nên chỉ cần xem có cột.
+      if (FIELD.costs in pf && linkedRecordIds(pf[FIELD.costs]).length === 0 && shootIds.length === 1) {
+        const rows = await readCostRows(base, costTableOf(pf));
+        const costId = pickCostRow(rows, shootIds[0], category.category, cellText(sync.fields[FIELD.payee]));
+        if (costId) update[FIELD.costs] = [costId];
       }
     }
 

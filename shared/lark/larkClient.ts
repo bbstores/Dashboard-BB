@@ -141,6 +141,27 @@ export async function updateBaseRecord(options: {
   );
 }
 
+// Tạo nhiều dòng một lần (tối đa 500). Trả về id các dòng mới theo đúng thứ tự gửi lên.
+export async function createBaseRecords(options: {
+  fetchImpl?: FetchLike;
+  accessToken: string;
+  baseToken: string;
+  tableId: string;
+  records: Record<string, unknown>[];
+  timeoutMs?: number;
+}): Promise<string[]> {
+  if (options.records.length === 0) return [];
+  const payload = await callLark<{ data: { records?: { record_id: string }[] } }>(
+    options.fetchImpl ?? fetch,
+    "POST",
+    `/bitable/v1/apps/${options.baseToken}/tables/${options.tableId}/records/batch_create`,
+    { records: options.records.map((fields) => ({ fields })) },
+    options.accessToken,
+    options.timeoutMs,
+  );
+  return (payload.data.records ?? []).map((record) => record.record_id);
+}
+
 export async function deleteBaseRecord(options: {
   fetchImpl?: FetchLike;
   accessToken: string;
