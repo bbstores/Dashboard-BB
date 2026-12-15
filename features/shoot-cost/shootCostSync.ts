@@ -7,6 +7,11 @@
 // - mẫu bị bỏ khỏi ca → xoá dòng nếu chưa nhập tiền và chưa gắn phiếu chi, ngược lại giữ
 //   nguyên và ghi chú để lead xử lý.
 // Dòng Makeup / Địa Điểm do người dùng tự thêm, endpoint này không đụng tới.
+//
+// Chọn 2 mẫu liền tay thì Lark ghi 2 lần sửa trong cùng một giây và chạy workflow 2 lần.
+// Hai lần chạy cùng đọc 2.19 lúc chưa có dòng nào nên cùng tạo, ra mỗi mẫu 2 dòng (OST145,
+// 15/12/2026). Vì vậy sau khi tạo, endpoint đọc lại 2.19 và xoá dòng trùng chưa đụng tới,
+// giữ dòng có Mã Chi Phí nhỏ nhất. Hai lần chạy chọn cùng một dòng để giữ nên không xoá nhầm.
 
 import {
   createBaseRecords,
@@ -30,7 +35,11 @@ export type ShootCostSyncConfig = {
   appId: string;
   appSecret: string;
   requestToken: string;
+  // Chờ trước khi đọc lại 2.19 để thấy dòng do lần chạy song song tạo. Test đặt 0.
+  recheckDelayMs?: number;
 };
+
+const RECHECK_DELAY_MS = 1500;
 
 const SYNC_TIMEOUT_MS = 8000;
 
@@ -57,6 +66,7 @@ type Staff = { id: string; name: string; rate: number | null };
 
 type CostRow = {
   id: string;
+  code?: string;
   kind: string;
   modelIds: string[];
   amount: number | null;
@@ -70,6 +80,40 @@ export type ShootCostPlan = {
   flag: string[];
   unknown: string[];
 };
+
+function isUntouched(row: CostRow): boolean {
+  return (row.amount ?? 0) === 0 && row.paymentIds.length === 0;
+}
+
+// Thứ tự cố định để mọi lần chạy chọn cùng một dòng giữ lại: CP00026 trước CP00028.
+function codeOrder(row: CostRow): [number, string] {
+  const digits = (row.code ?? "").match(/\d+/)?.[0];
+  return [digits ? Number(digits) : Number.MAX_SAFE_INTEGER, row.id];
+}
+
+// Dòng Mẫu trùng (cùng ca, cùng một mẫu): xoá các dòng chưa nhập tiền, chưa gắn phiếu.
+// Nếu nhóm có dòng đã có tiền / phiếu thì giữ các dòng đó và xoá hết dòng trống; nếu không
+// thì giữ dòng có Mã Chi Phí nhỏ nhất. Dòng đã có tiền / phiếu không bao giờ bị xoá.
+export function duplicateModelRows(rows: CostRow[]): string[] {
+  const groups = new Map<string, CostRow[]>();
+  for (const row of rows) {
+    if (normalizeName(row.kind) !== "mau" || row.modelIds.length !== 1) continue;
+    const key = row.modelIds[0];
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+  const extra: string[] = [];
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const empty = group.filter(isUntouched).sort((a, b) => {
+      const [na, ia] = codeOrder(a);
+      const [nb, ib] = codeOrder(b);
+      return na - nb || ia.localeCompare(ib);
+    });
+    const keepOneEmpty = empty.length === group.length;
+    extra.push(...(keepOneEmpty ? empty.slice(1) : empty).map((row) => row.id));
+  }
+  return extra;
+}
 
 // Phần thuần: so cột Mẫu của ca với các dòng Mẫu đang có ở 2.19.
 export function planShootCosts(modelNames: string[], staff: Staff[], rows: CostRow[]): ShootCostPlan {
@@ -94,16 +138,18 @@ export function planShootCosts(modelNames: string[], staff: Staff[], rows: CostR
   for (const row of modelRows) {
     // Dòng Mẫu chưa chọn người thì để người dùng tự xử lý.
     if (row.modelIds.length === 0 || row.modelIds.some((id) => wanted.has(id))) continue;
-    const untouched = (row.amount ?? 0) === 0 && row.paymentIds.length === 0;
-    if (untouched) remove.push(row.id);
+    if (isUntouched(row)) remove.push(row.id);
     else if (!row.note.includes(REMOVED_NOTE)) flag.push(row.id);
   }
+  // Dọn luôn dòng trùng còn sót từ lần chạy trước.
+  for (const id of duplicateModelRows(rows)) if (!remove.includes(id)) remove.push(id);
   return { create, remove, flag, unknown };
 }
 
 function toCostRow(record: LarkRecord): CostRow {
   return {
     id: record.record_id,
+    code: cellText(record.fields[COST_FIELD.code]),
     kind: cellText(record.fields[COST_FIELD.kind]),
     modelIds: linkedRecordIds(record.fields[COST_FIELD.model]),
     amount: numberOf(record.fields[COST_FIELD.amount]),
@@ -113,7 +159,16 @@ function toCostRow(record: LarkRecord): CostRow {
 }
 
 type SyncResult =
-  | { code: 0; result: "updated" | "skipped"; msg: string; created: string[]; removed: string[]; flagged: string[]; unknown: string[] }
+  | {
+      code: 0;
+      result: "updated" | "skipped";
+      msg: string;
+      created: string[];
+      removed: string[];
+      deduped: string[];
+      flagged: string[];
+      unknown: string[];
+    }
   | { code: number; result: "error"; msg: string };
 
 export async function handleShootCostSyncRequest(
@@ -140,7 +195,18 @@ export async function handleShootCostSyncRequest(
 
     // Đọc một dòng 2.11 qua API GET bị Lark trả lỗi 1254002 (bảng nhiều cột công thức),
     // nên đọc cột Mẫu của cả bảng bằng API tìm kiếm rồi lấy đúng dòng.
-    const [shoots, staffRecords, costRecords] = await Promise.all([
+    const readShootRows = async () =>
+      (
+        await searchBaseRecords({
+          ...base,
+          tableId: costTableId,
+          fieldNames: [COST_FIELD.code, COST_FIELD.shoot, COST_FIELD.kind, COST_FIELD.model, COST_FIELD.amount, COST_FIELD.payments, COST_FIELD.note],
+        })
+      )
+        .filter((record) => linkedRecordIds(record.fields[COST_FIELD.shoot]).includes(recordId))
+        .map(toCostRow);
+
+    const [shoots, staffRecords, rows] = await Promise.all([
       searchBaseRecords({ ...base, tableId: shootTableId, fieldNames: [SHOOT_MODELS] }),
       searchBaseRecords({
         ...base,
@@ -148,11 +214,7 @@ export async function handleShootCostSyncRequest(
         fieldNames: [STAFF_NAME, STAFF_ROLE, STAFF_RATE],
         filter: { conjunction: "and", conditions: [{ field_name: STAFF_ROLE, operator: "is", value: ["Mẫu"] }] },
       }),
-      searchBaseRecords({
-        ...base,
-        tableId: costTableId,
-        fieldNames: [COST_FIELD.shoot, COST_FIELD.kind, COST_FIELD.model, COST_FIELD.amount, COST_FIELD.payments, COST_FIELD.note],
-      }),
+      readShootRows(),
     ]);
 
     const shoot = shoots.find((record) => record.record_id === recordId);
@@ -163,9 +225,6 @@ export async function handleShootCostSyncRequest(
       name: cellText(record.fields[STAFF_NAME]).trim(),
       rate: numberOf(record.fields[STAFF_RATE]),
     }));
-    const rows = costRecords
-      .filter((record) => linkedRecordIds(record.fields[COST_FIELD.shoot]).includes(recordId))
-      .map(toCostRow);
 
     const plan = planShootCosts(selectedNames(shoot.fields[SHOOT_MODELS]), staff, rows);
 
@@ -192,10 +251,26 @@ export async function handleShootCostSyncRequest(
       });
     }
 
-    const changed = created.length + plan.remove.length + plan.flag.length > 0;
+    // Lần chạy song song có thể đã tạo cùng các dòng: đọc lại và xoá dòng trùng. Hai lần chạy
+    // có thể cùng xoá một dòng, nên lỗi khi xoá ở bước này chỉ ghi log.
+    const deduped: string[] = [];
+    if (created.length > 0) {
+      await new Promise((resolve) => setTimeout(resolve, config.recheckDelayMs ?? RECHECK_DELAY_MS));
+      for (const id of duplicateModelRows(await readShootRows())) {
+        try {
+          await deleteBaseRecord({ ...base, tableId: costTableId, recordId: id });
+          deduped.push(id);
+        } catch (error) {
+          console.warn("[shoot-cost-sync]", recordId, "xoá dòng trùng", id, error);
+        }
+      }
+    }
+
+    const changed = created.length + plan.remove.length + plan.flag.length + deduped.length > 0;
     const parts = [
       created.length ? `tạo ${created.length} dòng (${plan.create.map((item) => item.name).join(", ")})` : "",
-      plan.remove.length ? `xoá ${plan.remove.length} dòng mẫu đã bỏ` : "",
+      plan.remove.length ? `xoá ${plan.remove.length} dòng mẫu đã bỏ hoặc bị trùng` : "",
+      deduped.length ? `xoá ${deduped.length} dòng trùng do workflow chạy 2 lần` : "",
       plan.flag.length ? `ghi chú ${plan.flag.length} dòng mẫu đã bỏ nhưng có tiền / phiếu` : "",
       plan.unknown.length ? `không có ở 2.16: ${plan.unknown.join(", ")}` : "",
     ].filter(Boolean);
@@ -206,6 +281,7 @@ export async function handleShootCostSyncRequest(
       msg: parts.join("; ") || "đã khớp, không đổi",
       created,
       removed: plan.remove,
+      deduped,
       flagged: plan.flag,
       unknown: plan.unknown,
     };

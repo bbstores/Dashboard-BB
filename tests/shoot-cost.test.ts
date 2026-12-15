@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { costCodesIn } from "../features/shoot-cost/costTable";
 import { buildCostOptions, filterByPayee, handleShootCostOptionsRequest } from "../features/shoot-cost/shootCostOptions";
-import { handleShootCostSyncRequest, planShootCosts, selectedNames } from "../features/shoot-cost/shootCostSync";
+import { duplicateModelRows, handleShootCostSyncRequest, planShootCosts, selectedNames } from "../features/shoot-cost/shootCostSync";
 import {
   costWarnings,
   handlePaymentSyncRequest,
@@ -155,7 +155,7 @@ test("creates 2.19 rows for the models chosen on a shoot", async () => {
     }
     throw new Error(`unexpected ${method} ${url}`);
   };
-  const config = { appId: "app_shoot", appSecret: "s", requestToken: "secret" };
+  const config = { appId: "app_shoot", appSecret: "s", requestToken: "secret", recheckDelayMs: 0 };
   const result = await quiet(() =>
     handleShootCostSyncRequest(
       { token: "secret", base_token: "base", table_id: "tbl211", record_id: "recShoot", cost_table_id: "tbl219", staff_table_id: "tbl216" },
@@ -169,6 +169,91 @@ test("creates 2.19 rows for the models chosen on a shoot", async () => {
     { "Ca Quay": ["recShoot"], "Loại": "Mẫu", "Mẫu": ["recKhanhQuynh"] },
   ]);
   assert.deepEqual(deleted, ["rowOld"]);
+});
+
+test("finds duplicate model rows and keeps the lowest code or the priced row", () => {
+  const row = (id: string, code: string, modelId: string, amount: number | null = null, paymentIds: string[] = []) => ({
+    id,
+    code,
+    kind: "Mẫu",
+    modelIds: [modelId],
+    amount,
+    paymentIds,
+    note: "",
+  });
+  // OST145, 15/12/2026: chọn 2 mẫu liền tay ra 4 dòng.
+  assert.deepEqual(
+    duplicateModelRows([
+      row("r26", "CP00026", "recHongTham"),
+      row("r27", "CP00027", "recKhanhQuynh"),
+      row("r28", "CP00028", "recHongTham"),
+      row("r29", "CP00029", "recKhanhQuynh"),
+    ]),
+    ["r28", "r29"],
+  );
+  // Dòng đã có tiền được giữ, dòng trống cùng mẫu bị xoá; hai dòng có tiền thì giữ cả hai.
+  assert.deepEqual(duplicateModelRows([row("a", "CP00030", "recMaiChi"), row("b", "CP00031", "recMaiChi", 1_500_000)]), ["a"]);
+  assert.deepEqual(duplicateModelRows([row("c", "CP00032", "recMaiChi", 1), row("d", "CP00033", "recMaiChi", 0, ["rec28"])]), []);
+  // Plan cũng dọn dòng trùng còn sót.
+  assert.deepEqual(planShootCosts(["Hồng Thắm"], staff, [row("r26", "CP00026", "recHongTham"), row("r28", "CP00028", "recHongTham")]).remove, ["r28"]);
+});
+
+test("removes rows created twice when the workflow runs two times at once", async () => {
+  // Lần đọc đầu chưa có dòng nào; lần đọc lại thấy cả dòng của lần chạy song song.
+  let costReads = 0;
+  const deleted: string[] = [];
+  const link = (id: string) => ({ link_record_ids: [id] });
+  const fetchImpl = async (url: string, init?: RequestInit) => {
+    const ok = (payload: unknown = {}) => new Response(JSON.stringify({ code: 0, ...(payload as object) }));
+    const method = init?.method ?? "GET";
+    if (url.includes("tenant_access_token")) return ok({ tenant_access_token: "t", expire: 7200 });
+    if (url.includes("/tables/tbl211/records/search")) {
+      return ok({ data: { has_more: false, items: [{ record_id: "recShoot", fields: { "Mẫu": ["Hồng Thắm", "Khánh Quỳnh"] } }] } });
+    }
+    if (url.includes("/tables/tbl216/records/search")) {
+      return ok({
+        data: {
+          has_more: false,
+          items: [
+            { record_id: "recHongTham", fields: { "Tên Nhân Sự": "Hồng Thắm" } },
+            { record_id: "recKhanhQuynh", fields: { "Tên Nhân Sự": "Khánh Quỳnh" } },
+          ],
+        },
+      });
+    }
+    if (url.includes("/tables/tbl219/records/search")) {
+      costReads += 1;
+      const items =
+        costReads === 1
+          ? []
+          : [
+              { record_id: "other26", fields: { "Mã Chi Phí": "CP00026", "Ca Quay": link("recShoot"), "Loại": "Mẫu", "Mẫu": link("recHongTham") } },
+              { record_id: "other27", fields: { "Mã Chi Phí": "CP00027", "Ca Quay": link("recShoot"), "Loại": "Mẫu", "Mẫu": link("recKhanhQuynh") } },
+              { record_id: "new0", fields: { "Mã Chi Phí": "CP00028", "Ca Quay": link("recShoot"), "Loại": "Mẫu", "Mẫu": link("recHongTham") } },
+              { record_id: "new1", fields: { "Mã Chi Phí": "CP00029", "Ca Quay": link("recShoot"), "Loại": "Mẫu", "Mẫu": link("recKhanhQuynh") } },
+            ];
+      return ok({ data: { has_more: false, items } });
+    }
+    if (url.includes("/tables/tbl219/records/batch_create")) {
+      const records = JSON.parse(String(init?.body)).records as unknown[];
+      return ok({ data: { records: records.map((_, index) => ({ record_id: `new${index}` })) } });
+    }
+    if (url.includes("/tables/tbl219/records/") && method === "DELETE") {
+      deleted.push(url.split("/").pop() ?? "");
+      return ok({ data: {} });
+    }
+    throw new Error(`unexpected ${method} ${url}`);
+  };
+  const result = await quiet(() =>
+    handleShootCostSyncRequest(
+      { token: "secret", base_token: "base", table_id: "tbl211", record_id: "recShoot", cost_table_id: "tbl219", staff_table_id: "tbl216" },
+      { appId: "app_dedupe", appSecret: "s", requestToken: "secret", recheckDelayMs: 0 },
+      fetchImpl,
+    ),
+  );
+  assert.equal(result.result, "updated");
+  assert.deepEqual(deleted, ["new0", "new1"]);
+  assert.ok(result.code === 0 && result.deduped.length === 2);
 });
 
 // ---- Phiếu chi chọn nhiều khoản 2.19 ----
