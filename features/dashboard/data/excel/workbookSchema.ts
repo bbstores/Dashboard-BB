@@ -1,15 +1,25 @@
 export const DASHBOARD_SHEETS = {
   tasks: "2.6 Tasklist",
   publications: "2.7 Đăng Bài",
-  postingNorms: "Định Mức Đăng Bài",
+  postingNorms: "1.9 Định Mức Đăng Bài",
   feedback: "2.9 Lịch sử phản hồi Task",
   norms: "1.7 Định Mức",
-  costs: "2.8 Đề xuất chi phí",
+  costs: "3.1 Đề xuất chi phí",
   collections: "2.1 Bộ Sưu Tập",
   products: "2.3 Product.SKU",
-  shoots: "2.11 Lịch Quay",
-  holidays: "Table",
+  shoots: "2.8 Lịch Quay",
+  holidays: "1.10 Ngày Nghỉ",
 } as const;
+
+/** Tên sheet trước khi đánh số lại Base (15/12/2026), để file Excel xuất trước đó vẫn đọc được. */
+export const DASHBOARD_SHEET_ALIASES: Partial<
+  Record<keyof typeof DASHBOARD_SHEETS, readonly string[]>
+> = {
+  postingNorms: ["Định Mức Đăng Bài"],
+  costs: ["2.8 Đề xuất chi phí"],
+  shoots: ["2.11 Lịch Quay"],
+  holidays: ["Table"],
+};
 
 export const COST_COLUMNS = {
   id: "Tên khoản chi",

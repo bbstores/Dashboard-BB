@@ -1,4 +1,5 @@
 import {
+  DASHBOARD_SHEET_ALIASES,
   DASHBOARD_SHEETS,
   FEEDBACK_REQUIRED_HEADERS,
   NORM_REQUIRED_HEADERS,
@@ -29,14 +30,25 @@ export class WorkbookValidationError extends Error {
   }
 }
 
-function requireSheet(
-  workbook: import("exceljs").Workbook,
-  name: string,
-) {
-  const sheet = workbook.getWorksheet(name);
+type SheetKey = keyof typeof DASHBOARD_SHEETS;
+
+/** Tìm sheet theo tên hiện tại, rồi tới tên cũ trước khi Base đánh số lại. */
+function findSheet(workbook: import("exceljs").Workbook, key: SheetKey) {
+  for (const name of [
+    DASHBOARD_SHEETS[key],
+    ...(DASHBOARD_SHEET_ALIASES[key] ?? []),
+  ]) {
+    const sheet = workbook.getWorksheet(name);
+    if (sheet) return sheet;
+  }
+  return undefined;
+}
+
+function requireSheet(workbook: import("exceljs").Workbook, key: SheetKey) {
+  const sheet = findSheet(workbook, key);
   if (!sheet) {
     throw new WorkbookValidationError(
-      `Không tìm thấy sheet bắt buộc '${name}'.`,
+      `Không tìm thấy sheet bắt buộc '${DASHBOARD_SHEETS[key]}'.`,
     );
   }
   return sheet;
@@ -57,22 +69,16 @@ function validateRequiredHeaders(
 export function validateDashboardWorkbook(
   workbook: import("exceljs").Workbook,
 ): DashboardWorksheets {
-  const taskSheet = requireSheet(workbook, DASHBOARD_SHEETS.tasks);
-  const feedbackSheet = requireSheet(workbook, DASHBOARD_SHEETS.feedback);
-  const publicationSheet = workbook.getWorksheet(
-    DASHBOARD_SHEETS.publications,
-  );
-  const postingNormSheet = workbook.getWorksheet(
-    DASHBOARD_SHEETS.postingNorms,
-  );
-  const normSheet = workbook.getWorksheet(DASHBOARD_SHEETS.norms);
-  const costSheet = workbook.getWorksheet(DASHBOARD_SHEETS.costs);
-  const collectionSheet = workbook.getWorksheet(
-    DASHBOARD_SHEETS.collections,
-  );
-  const productSheet = workbook.getWorksheet(DASHBOARD_SHEETS.products);
-  const shootSheet = workbook.getWorksheet(DASHBOARD_SHEETS.shoots);
-  const holidaySheet = workbook.getWorksheet(DASHBOARD_SHEETS.holidays);
+  const taskSheet = requireSheet(workbook, "tasks");
+  const feedbackSheet = requireSheet(workbook, "feedback");
+  const publicationSheet = findSheet(workbook, "publications");
+  const postingNormSheet = findSheet(workbook, "postingNorms");
+  const normSheet = findSheet(workbook, "norms");
+  const costSheet = findSheet(workbook, "costs");
+  const collectionSheet = findSheet(workbook, "collections");
+  const productSheet = findSheet(workbook, "products");
+  const shootSheet = findSheet(workbook, "shoots");
+  const holidaySheet = findSheet(workbook, "holidays");
 
   validateRequiredHeaders(taskSheet, TASK_REQUIRED_HEADERS);
   validateRequiredHeaders(feedbackSheet, FEEDBACK_REQUIRED_HEADERS);

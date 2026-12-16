@@ -16,7 +16,7 @@ Script: `scripts/bst-tasks/bst_tasks.py`, mẫu cấu hình `scripts/bst-tasks/c
 
 | Bảng | Dùng để |
 |---|---|
-| **1.7 Định Mức** `tblMc6k2WaTuKR5W` | Danh sách định dạng và số phút. Chỉ lấy các dòng có tích **BST**. Đây là bảng khác với "1.7 Định Mức Nhân Sự". |
+| **1.7 Định Mức** `tblMc6k2WaTuKR5W` | Danh sách định dạng và số phút. Chỉ lấy các dòng có tích **BST**. Đây là bảng khác với "9.2 Định Mức Nhân Sự (cũ)". |
 | **2.1 Bộ Sưu Tập** `tblVcNQ2GK0JgAgN` | Danh sách BST của tháng, lấy theo cột `ID` (ví dụ `12.2026-Tiệc`). Cột `Tên BST` thường để trống. |
 | **2.3 Product.SKU** `tblQxv9Kn7SSwfg6` | Mã SP theo `Tháng Ra Mắt` (ví dụ `12.2026`), kèm link `BST (Link 2.1)`. |
 | **Ảnh lineup** user gửi | Màu của từng mã và các combo. Cột `Mã Phối / Màu sắc` ở 2.3 thường trống. |

@@ -54,7 +54,10 @@ Tài liệu nghiệp vụ trong `docs/`:
 - **2.6 Tasklist** — bảng task chính.
 - **2.9 Lịch sử phản hồi Task** — mỗi dòng là một lần trả về (Reject By, Thời Điểm, Nguồn Trả).
 - **2.7 Đăng Bài** — bài đăng, nối với task qua `Book Task`.
-- **1.7 Định Mức Nhân Sự** — định mức. Cột "Hiếu Duyệt" ở đây **sai**, không dùng.
+- **1.7 Định Mức** — định mức phút theo định dạng. Ngoài ra dashboard đọc 1.9 Định Mức Đăng Bài,
+  1.10 Ngày Nghỉ, 3.1 Đề xuất chi phí, 2.8 Lịch Quay (tên sheet cũ vẫn nhận, xem `DASHBOARD_SHEET_ALIASES`).
+- Bảng cũ **9.2 Định Mức Nhân Sự (cũ)** (trước là 1.7 trùng số) đã lưu trữ; cột "Hiếu Duyệt" ở đó **sai**, không dùng.
+- Base đã **đánh số lại ngày 15/12/2026** (2.8 → 3.1, 2.11 → 2.8…): bảng đối chiếu ở `CLAUDE.local.md`.
 
 ## Quy tắc nghiệp vụ đã chốt
 

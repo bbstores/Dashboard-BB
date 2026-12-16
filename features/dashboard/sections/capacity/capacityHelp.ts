@@ -29,7 +29,7 @@ export const capacityHelp: Record<
   sessions: {
     title: "Buổi quay và số mã thực tế",
     purpose:
-      "Đo năng lực quay/chụp từ sheet 2.11 Lịch Quay bằng một đơn vị chung.",
+      "Đo năng lực quay/chụp từ sheet 2.8 Lịch Quay bằng một đơn vị chung.",
     objective:
       "Trả lời trong khoảng đang chọn team thực hiện bao nhiêu buổi quay, bao nhiêu task và bao nhiêu mã sản phẩm.",
     calculation:
@@ -63,7 +63,7 @@ export const capacityHelp: Record<
     example:
       "Tuần có 4.800 phút chuẩn, vùng lịch sử là 4.200–5.100 phút → nằm trong vùng thông thường.",
     note:
-      "Switch chỉ đổi góc nhìn và mốc P50, không đổi tập task. Số buổi quay thực tế được tính riêng từ sheet 2.11 Lịch Quay ở chart phía trên.",
+      "Switch chỉ đổi góc nhìn và mốc P50, không đổi tập task. Số buổi quay thực tế được tính riêng từ sheet 2.8 Lịch Quay ở chart phía trên.",
   },
   output: {
     title: "Tải bàn giao quy đổi",

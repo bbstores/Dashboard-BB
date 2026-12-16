@@ -458,7 +458,7 @@ export function costWarnings(rows: CostRow[], paymentAmount: number | null): str
   if (paymentAmount != null && Math.abs(total - paymentAmount) >= 1) {
     warnings.push(`tổng các khoản ${formatVnd(total)} khác số tiền phiếu ${formatVnd(paymentAmount)}`);
   }
-  if (rows.some((row) => row.amount === 0)) warnings.push("có khoản chưa nhập tiền ở 2.19");
+  if (rows.some((row) => row.amount === 0)) warnings.push("có khoản chưa nhập tiền ở 3.3 Chi Phí Theo Ca");
   return warnings;
 }
 
@@ -471,13 +471,13 @@ async function linkCostRows(
 ): Promise<SyncResult> {
   const pf = payment.fields;
   if (linkedRecordIds(pf[FIELD.costs]).length > 0 && cellText(pf[FIELD.category])) {
-    return skipped("dòng 2.8 đã có dữ liệu, không ghi đè", deleted);
+    return skipped("dòng 3.1 Đề xuất chi phí đã có dữ liệu, không ghi đè", deleted);
   }
   const rows = await readCostRows(base, costTableOf(pf));
   const byCode = new Map(rows.map((row) => [row.code, row]));
   const chosen = costCodes.map((code) => byCode.get(code)).filter((row): row is CostRow => Boolean(row));
   const missing = costCodes.filter((code) => !byCode.has(code));
-  if (chosen.length === 0) return skipped(`không tìm thấy khoản ${costCodes.join(", ")} ở 2.19`, deleted);
+  if (chosen.length === 0) return skipped(`không tìm thấy khoản ${costCodes.join(", ")} ở 3.3 Chi Phí Theo Ca`, deleted);
 
   const update: Record<string, unknown> = {};
   if (linkedRecordIds(pf[FIELD.costs]).length === 0) update[FIELD.costs] = chosen.map((row) => row.id);
@@ -493,7 +493,7 @@ async function linkCostRows(
   if (kinds.length > 1) warnings.push(`nhiều loại khoản (${kinds.join(", ")}), chưa ghi Hạng mục chi phí`);
   if (missing.length > 0) warnings.push(`không tìm thấy: ${missing.join(", ")}`);
 
-  if (Object.keys(update).length === 0) return skipped("dòng 2.8 đã có dữ liệu, không ghi đè", deleted);
+  if (Object.keys(update).length === 0) return skipped("dòng 3.1 Đề xuất chi phí đã có dữ liệu, không ghi đè", deleted);
   await updateBaseRecord({ ...base, tableId: paymentTableId, recordId: payment.record_id, fields: update });
   console.info("[payment-sync] chi phí ca", payment.record_id, JSON.stringify(update), warnings.join("; "));
   return {
@@ -535,7 +535,7 @@ export async function handlePaymentSyncRequest(
     const current = await getBaseRecord({ ...base, tableId: paymentTableId, recordId });
     const syncTableId = linkedTableId(current.fields[FIELD.linkApproval]);
     const [syncRecordId] = linkedRecordIds(current.fields[FIELD.linkApproval]);
-    if (!syncTableId || !syncRecordId) return skipped("dòng 2.8 chưa có Link Approval");
+    if (!syncTableId || !syncRecordId) return skipped("dòng 3.1 Đề xuất chi phí chưa có Link Approval");
 
     const sync = await getBaseRecord({ ...base, tableId: syncTableId, recordId: syncRecordId });
 
@@ -561,7 +561,7 @@ export async function handlePaymentSyncRequest(
     const targetField = category.kind === "outsource" ? FIELD.tasks : FIELD.shoots;
     const costsPending = category.kind === "shoot" && FIELD.costs in pf && linkedRecordIds(pf[FIELD.costs]).length === 0;
     if (linkedRecordIds(pf[targetField]).length > 0 && cellText(pf[FIELD.category]) && !costsPending) {
-      return skipped("dòng 2.8 đã có dữ liệu, không ghi đè", deleted);
+      return skipped("dòng 3.1 Đề xuất chi phí đã có dữ liệu, không ghi đè", deleted);
     }
 
     let taskCodes = plan.status === "ok" ? plan.taskCodes : [];
@@ -637,7 +637,7 @@ export async function handlePaymentSyncRequest(
     }
 
     if (!cellText(pf[FIELD.category])) update[FIELD.category] = category.category;
-    if (Object.keys(update).length === 0) return skipped("dòng 2.8 đã có dữ liệu, không ghi đè", deleted);
+    if (Object.keys(update).length === 0) return skipped("dòng 3.1 Đề xuất chi phí đã có dữ liệu, không ghi đè", deleted);
 
     await updateBaseRecord({ ...base, tableId: paymentTableId, recordId, fields: update });
     console.info("[payment-sync]", recordId, JSON.stringify(update), missing.length ? `thiếu: ${missing.join(", ")}` : "");

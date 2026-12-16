@@ -47,7 +47,9 @@ const SHOOT_MODELS = "Mẫu";
 const STAFF_NAME = "Tên Nhân Sự";
 const STAFF_ROLE = "Chức Vụ";
 const STAFF_RATE = "Tiền Công/Ca Quay";
-const REMOVED_NOTE = "Mẫu này đã bị bỏ khỏi ca ở 2.11";
+const REMOVED_NOTE = "Mẫu này đã bị bỏ khỏi ca ở Lịch Quay";
+// Bản ghi chú cũ (trước khi Base đánh số lại 15/12/2026) vẫn phải nhận ra.
+const REMOVED_NOTES = [REMOVED_NOTE, "Mẫu này đã bị bỏ khỏi ca ở 2.11"];
 
 // Ô chọn nhiều đọc qua API v1 là mảng chuỗi.
 export function selectedNames(value: unknown): string[] {
@@ -139,7 +141,7 @@ export function planShootCosts(modelNames: string[], staff: Staff[], rows: CostR
     // Dòng Mẫu chưa chọn người thì để người dùng tự xử lý.
     if (row.modelIds.length === 0 || row.modelIds.some((id) => wanted.has(id))) continue;
     if (isUntouched(row)) remove.push(row.id);
-    else if (!row.note.includes(REMOVED_NOTE)) flag.push(row.id);
+    else if (!REMOVED_NOTES.some((n) => row.note.includes(n))) flag.push(row.id);
   }
   // Dọn luôn dòng trùng còn sót từ lần chạy trước.
   for (const id of duplicateModelRows(rows)) if (!remove.includes(id)) remove.push(id);
@@ -218,7 +220,7 @@ export async function handleShootCostSyncRequest(
     ]);
 
     const shoot = shoots.find((record) => record.record_id === recordId);
-    if (!shoot) return { code: 404, result: "error", msg: `không tìm thấy ca ${recordId} ở 2.11` };
+    if (!shoot) return { code: 404, result: "error", msg: `không tìm thấy ca ${recordId} ở 2.8 Lịch Quay` };
 
     const staff: Staff[] = staffRecords.map((record) => ({
       id: record.record_id,
@@ -272,7 +274,7 @@ export async function handleShootCostSyncRequest(
       plan.remove.length ? `xoá ${plan.remove.length} dòng mẫu đã bỏ hoặc bị trùng` : "",
       deduped.length ? `xoá ${deduped.length} dòng trùng do workflow chạy 2 lần` : "",
       plan.flag.length ? `ghi chú ${plan.flag.length} dòng mẫu đã bỏ nhưng có tiền / phiếu` : "",
-      plan.unknown.length ? `không có ở 2.16: ${plan.unknown.join(", ")}` : "",
+      plan.unknown.length ? `không có ở 3.4 Nhân Sự Ngoài: ${plan.unknown.join(", ")}` : "",
     ].filter(Boolean);
     console.info("[shoot-cost-sync]", recordId, parts.join("; ") || "không đổi");
     return {

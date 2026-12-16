@@ -131,7 +131,7 @@ export async function handleShootCostOptionsRequest(
       cached = { key, items, expiresAt: now + CACHE_MS };
     } catch (error) {
       console.error("[shoot-cost-options]", error);
-      return { code: 500, msg: "Không đọc được bảng 2.19 Chi Phí Theo Ca" };
+      return { code: 500, msg: "Không đọc được bảng 3.3 Chi Phí Theo Ca" };
     }
   }
 

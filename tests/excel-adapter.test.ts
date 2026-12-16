@@ -587,3 +587,21 @@ test("reads a valid workbook through the client adapter", async () => {
   assert.deepEqual(data.feedback, []);
   assert.deepEqual(data.norms, []);
 });
+
+test("finds renamed sheets under both new and pre-renumbering names", () => {
+  for (const [shoots, holidays, costs] of [
+    [DASHBOARD_SHEETS.shoots, DASHBOARD_SHEETS.holidays, DASHBOARD_SHEETS.costs],
+    ["2.11 Lịch Quay", "Table", "2.8 Đề xuất chi phí"],
+  ]) {
+    const workbook = new ExcelJS.Workbook();
+    addSheet(workbook, DASHBOARD_SHEETS.tasks, TASK_REQUIRED_HEADERS);
+    addSheet(workbook, DASHBOARD_SHEETS.feedback, FEEDBACK_REQUIRED_HEADERS);
+    addSheet(workbook, shoots, SHOOT_SESSION_REQUIRED_HEADERS);
+    addSheet(workbook, holidays, ["Ngày Nghỉ"]);
+    addSheet(workbook, costs, ["Tên khoản chi"]);
+    const sheets = validateDashboardWorkbook(workbook);
+    assert.equal(sheets.shootSheet?.name, shoots);
+    assert.equal(sheets.holidaySheet?.name, holidays);
+    assert.equal(sheets.costSheet?.name, costs);
+  }
+});
