@@ -102,6 +102,58 @@ test("answers Lark external options requests (V2 search by name)", async () => {
   assert.equal(response.data.result.i18nResources[0].texts.CP00001, "Hồng Thắm · CP00001 · Mẫu · 02/11 · 1.200.000đ");
 });
 
+test("filters the payment options by the chosen kind, sent as text or as an option id", async () => {
+  let formReads = 0;
+  let formFails = false;
+  const fetchImpl = async (url: string) => {
+    const ok = (payload: unknown) => new Response(JSON.stringify({ code: 0, ...(payload as object) }));
+    if (url.includes("tenant_access_token")) return ok({ tenant_access_token: "t", expire: 7200 });
+    if (url.includes("/approval/v4/approvals/")) {
+      formReads += 1;
+      if (formFails) return new Response(JSON.stringify({ code: 1, msg: "no permission" }));
+      const option = [
+        { value: "mwzz0001-aaaaaaaaaaa-0", text: "Mẫu" },
+        { value: "mwzz0001-bbbbbbbbbbb-0", text: "Makeup" },
+        { value: "mwzz0001-ccccccccccc-0", text: "Địa Điểm" },
+      ];
+      return ok({ data: { form: JSON.stringify([{ type: "fieldList", children: [{ type: "radioV2", option }] }, { type: "date", option: {} }]) } });
+    }
+    const row = (code: string, kind: string, payee: string) => ({
+      record_id: code,
+      fields: { "Mã Chi Phí": code, "Người Nhận": payee, "Loại": kind, "Tên Ca Quay": "20/11", "Trạng Thái Thanh Toán": "Chưa Thanh Toán" },
+    });
+    return ok({ data: { has_more: false, items: [row("CP00001", "Mẫu", "Hồng Thắm"), row("CP00002", "Makeup", "Trâm Anh"), row("CP00003", "Mẫu", "Mai Chi")] } });
+  };
+  const config = { appId: "app_kind", appSecret: "s", baseToken: "base", costTableId: "tblKind", requestToken: "secret", approvalCode: "FORM-1" };
+  const ids = async (linkage: unknown, overrides = {}) => {
+    const response = (await quiet(() =>
+      handleShootCostOptionsRequest({ token: "secret", linkage_params: linkage }, { ...config, ...overrides }, fetchImpl),
+    )) as { data: { result: { options: { id: string }[] } } };
+    return response.data.result.options.map((option) => option.id).sort();
+  };
+
+  assert.deepEqual(await ids(undefined), ["CP00001", "CP00002", "CP00003"]);
+  assert.deepEqual(await ids({ loai: "Mẫu" }), ["CP00001", "CP00003"]);
+  assert.deepEqual(await ids({ loai: "Makeup" }), ["CP00002"]);
+  assert.deepEqual(await ids({ loai: "Địa Điểm" }), [], "loại hết khoản thì trống, không hiện loại khác");
+  assert.equal(formReads, 0, "nhận chữ thì không cần đọc mẫu phiếu");
+
+  assert.deepEqual(await ids({ loai: "mwzz0001-bbbbbbbbbbb-0" }), ["CP00002"]);
+  assert.deepEqual(await ids({ loai: '["mwzz0001-aaaaaaaaaaa-0"]' }), ["CP00001", "CP00003"]);
+  assert.equal(formReads, 1, "mẫu phiếu được nhớ lại");
+  assert.deepEqual(await ids({ loai: "Mẫu", ten: "MAI CHI" }), ["CP00003"], "lọc kèm được theo người");
+
+  // Không đọc được mẫu phiếu thì hiện tất cả, phiếu vẫn làm được.
+  formFails = true;
+  const error = console.error;
+  console.error = () => {};
+  try {
+    assert.equal((await ids({ loai: "mwzz0001-bbbbbbbbbbb-0" }, { approvalCode: "FORM-2" })).length, 3);
+  } finally {
+    console.error = error;
+  }
+});
+
 test("creates 2.19 rows for the models chosen on a shoot", async () => {
   const created: Record<string, unknown>[] = [];
   const deleted: string[] = [];

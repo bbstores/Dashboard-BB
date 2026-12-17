@@ -3,6 +3,8 @@
 
 export const DEFAULT_COST_TABLE_ID = "tbl0Zobf4wIJBxNs";
 export const DEFAULT_STAFF_TABLE_ID = "tblSbPzD3NMmbNxu";
+// Mẫu phiếu "Phiếu Đề Xuất Chi" trên Lark Approval.
+export const PAYMENT_APPROVAL_CODE = "E9749A34-DF2A-499B-A279-6B22BADFD0B7";
 
 export const COST_FIELD = {
   code: "Mã Chi Phí",

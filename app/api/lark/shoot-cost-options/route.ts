@@ -1,4 +1,4 @@
-import { DEFAULT_COST_TABLE_ID } from "@/features/shoot-cost/costTable";
+import { DEFAULT_COST_TABLE_ID, PAYMENT_APPROVAL_CODE } from "@/features/shoot-cost/costTable";
 import { handleShootCostOptionsRequest } from "@/features/shoot-cost/shootCostOptions";
 
 // Lark Approval gọi endpoint này (POST, chờ tối đa 3 giây) để lấy các khoản chi ca quay
@@ -12,6 +12,7 @@ export async function POST(request: Request) {
     baseToken: process.env.LARK_BASE_TOKEN ?? "",
     costTableId: process.env.LARK_SHOOT_COST_TABLE_ID || DEFAULT_COST_TABLE_ID,
     requestToken: process.env.LARK_APPROVAL_OPTIONS_TOKEN ?? "",
+    approvalCode: PAYMENT_APPROVAL_CODE,
   };
   if (!Object.values(config).every(Boolean)) {
     return Response.json({ code: 500, msg: "Server chưa cấu hình biến môi trường Lark" });

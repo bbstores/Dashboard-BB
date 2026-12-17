@@ -199,3 +199,21 @@ export async function getApprovalInstance(options: {
   );
   return payload.data;
 }
+
+// Mẫu phiếu Approval (không phải một phiếu cụ thể): `form` là chuỗi JSON mô tả các ô.
+export async function getApprovalForm(options: {
+  fetchImpl?: FetchLike;
+  accessToken: string;
+  approvalCode: string;
+  timeoutMs?: number;
+}): Promise<string> {
+  const payload = await callLark<{ data: { form: string } }>(
+    options.fetchImpl ?? fetch,
+    "GET",
+    `/approval/v4/approvals/${options.approvalCode}`,
+    undefined,
+    options.accessToken,
+    options.timeoutMs,
+  );
+  return payload.data.form;
+}
