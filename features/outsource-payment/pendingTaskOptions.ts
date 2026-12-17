@@ -2,8 +2,10 @@
 // Nguồn: cột "TSK Chờ Thanh Toán" ở 2.16 Nhân Sự Ngoài (đã loại Pending/Cancel, Archived
 // và task đã có trong dòng 2.8 Outsource + Đã Thanh Toán). Tên task lấy từ 2.6 Tasklist.
 // Task đang nằm trong phiếu dự trù chưa duyệt vẫn hiện (user chốt 07/11/2026).
-// Lọc theo nhân sự: form gắn ô Tên Nhân Sự / Tài Khoản Lark vào "Dependent parameters",
-// Lark gửi giá trị qua `linkage_params`. Bản V2 của form gửi thêm `query` (chữ người dùng gõ)
+// Lọc theo nhân sự: ô Tên Nhân Sự trong nhóm "Data from Base" không chọn được làm Dependent
+// parameter, nên form có thêm ô chọn một "Nhân Sự Thanh Toán" lấy danh sách từ
+// `handleEditorOptionsRequest` (17/12/2026) rồi gắn ô đó vào "Dependent parameters" của ô task.
+// Lark gửi giá trị qua `linkage_params`, dạng chữ hay mã đều khớp được. Bản V2 của form gửi thêm `query` (chữ người dùng gõ)
 // và `page_token`, nên gõ tên editor vào ô chọn là lọc được.
 
 import {
@@ -112,13 +114,19 @@ export function linkageValues(linkage: unknown): string[] {
   return values;
 }
 
+// Mã không dấu của một tên: "Uyên Nhi" → "uyen-nhi". Dùng làm id lựa chọn và để khớp, nên Lark
+// gửi lại tên hay mã đều ra cùng một người.
+function nameKey(text: string): string {
+  return normalizeName(text).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
 // Chọn editor theo giá trị liên kết. Trả null khi không có giá trị nào hoặc không khớp ai,
 // để vẫn hiện toàn bộ danh sách thay vì một ô trống khó hiểu.
 export function selectEditors(editors: EditorRow[], values: string[]): EditorRow[] | null {
-  const wanted = new Set(values.map(normalizeName));
+  const wanted = new Set(values.map(nameKey).filter(Boolean));
   if (wanted.size === 0) return null;
   const matched = editors.filter((editor) =>
-    [editor.name, ...editor.accounts].some((key) => wanted.has(normalizeName(key))),
+    [editor.name, ...editor.accounts].some((key) => wanted.has(nameKey(key))),
   );
   return matched.length > 0 ? matched : null;
 }
@@ -163,6 +171,16 @@ export function buildPendingTaskOptions(
         Number(a.id.slice(3)) - Number(b.id.slice(3)),
     )
     .map(({ id, value, label }) => ({ id, value, label }));
+}
+
+// Danh sách người cho ô "Nhân Sự Thanh Toán": chỉ người đang có task chờ thanh toán.
+export function buildEditorOptions(editors: Pick<EditorRow, "name" | "codes">[]): ExternalOption[] {
+  const byKey = new Map<string, ExternalOption>();
+  for (const { name, codes } of editors) {
+    const key = nameKey(name);
+    if (key && codes.length > 0 && !byKey.has(key)) byKey.set(key, { id: key, value: key, label: name });
+  }
+  return [...byKey.values()].sort((a, b) => a.label.localeCompare(b.label, "vi"));
 }
 
 type PageInfo = { hasMore: boolean; nextPageToken?: string };
@@ -264,20 +282,23 @@ async function loadOptionData(
   return { editors, taskNames };
 }
 
-// Xử lý một yêu cầu từ Lark Approval. Luôn trả HTTP 200: Lark chỉ đọc trường `code`.
-export async function handleExternalOptionsRequest(
+type OptionsRequest = {
+  token?: unknown;
+  linkage_params?: unknown;
+  query?: unknown;
+  page_token?: unknown;
+  locale?: unknown;
+};
+
+// Phần chung của hai ô (task và nhân sự): kiểm token, đọc Base (nhớ 1 phút), tìm kiếm, chia trang.
+async function answerOptionsRequest(
   body: unknown,
   config: PendingTaskOptionsConfig,
-  fetchImpl: FetchLike = fetch,
-  now: number = Date.now(),
+  fetchImpl: FetchLike,
+  now: number,
+  build: (data: OptionData, request: OptionsRequest) => ExternalOption[],
 ) {
-  const request = (body ?? {}) as {
-    token?: unknown;
-    linkage_params?: unknown;
-    query?: unknown;
-    page_token?: unknown;
-    locale?: unknown;
-  };
+  const request = (body ?? {}) as OptionsRequest;
   if (!config.requestToken || cellText(request.token) !== config.requestToken) {
     return { code: 401, msg: "invalid token" };
   }
@@ -296,18 +317,7 @@ export async function handleExternalOptionsRequest(
     }
   }
 
-  const values = linkageValues(request.linkage_params);
-  const selected = selectEditors(data.editors, values);
-  if (values.length > 0) {
-    // Ghi lại dạng Lark gửi để chỉnh cách khớp nếu cần (chỉ có tên/mã người, không có bí mật).
-    console.info(
-      "[approval-options] linkage",
-      JSON.stringify(request.linkage_params),
-      selected ? `→ ${selected.map((editor) => editor.name).join(", ")}` : "→ không khớp, trả tất cả",
-    );
-  }
-
-  const options = buildPendingTaskOptions(selected ?? data.editors, data.taskNames);
+  const options = build(data, request);
 
   // V1 không gửi các trường này và cần nhận toàn bộ danh sách trong một lần.
   const isV2 = ["query", "page_token", "locale"].some((key) => key in request);
@@ -316,4 +326,36 @@ export async function handleExternalOptionsRequest(
   const matched = searchOptions(options, cellText(request.query));
   const { options: pageOptions, page } = paginateOptions(matched, cellText(request.page_token));
   return toExternalOptionsResponse(pageOptions, page);
+}
+
+// Ô Task Thanh Toán. Luôn trả HTTP 200: Lark chỉ đọc trường `code`.
+export async function handleExternalOptionsRequest(
+  body: unknown,
+  config: PendingTaskOptionsConfig,
+  fetchImpl: FetchLike = fetch,
+  now: number = Date.now(),
+) {
+  return answerOptionsRequest(body, config, fetchImpl, now, (data, request) => {
+    const values = linkageValues(request.linkage_params);
+    const selected = selectEditors(data.editors, values);
+    if (values.length > 0) {
+      // Ghi lại dạng Lark gửi để chỉnh cách khớp nếu cần (chỉ có tên/mã người, không có bí mật).
+      console.info(
+        "[approval-options] linkage",
+        JSON.stringify(request.linkage_params),
+        selected ? `→ ${selected.map((editor) => editor.name).join(", ")}` : "→ không khớp, trả tất cả",
+      );
+    }
+    return buildPendingTaskOptions(selected ?? data.editors, data.taskNames);
+  });
+}
+
+// Ô Nhân Sự Thanh Toán, dùng để lọc ô Task Thanh Toán.
+export async function handleEditorOptionsRequest(
+  body: unknown,
+  config: PendingTaskOptionsConfig,
+  fetchImpl: FetchLike = fetch,
+  now: number = Date.now(),
+) {
+  return answerOptionsRequest(body, config, fetchImpl, now, (data) => buildEditorOptions(data.editors));
 }

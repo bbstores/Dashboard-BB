@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  buildEditorOptions,
   buildPendingTaskOptions,
   cellText,
+  handleEditorOptionsRequest,
   handleExternalOptionsRequest,
   linkageValues,
   paginateOptions,
@@ -233,6 +235,47 @@ test("returns only the selected editor's tasks when the form sends linkage param
   } finally {
     console.info = original;
   }
+});
+
+test("lists editors with pending tasks, and either their id or name filters the task list", async () => {
+  assert.deepEqual(
+    buildEditorOptions([
+      { name: "Uyên Nhi", codes: ["TSK3"] },
+      { name: "Hoài Nam", codes: [] },
+      { name: "Đỗ  Ánh (CTV)", codes: ["TSK4"] },
+    ]),
+    [
+      { id: "do-anh-ctv", value: "do-anh-ctv", label: "Đỗ  Ánh (CTV)" },
+      { id: "uyen-nhi", value: "uyen-nhi", label: "Uyên Nhi" },
+    ],
+  );
+
+  const staff = (name: string, codes: string) => ({
+    record_id: name,
+    fields: { "Tên Nhân Sự": [{ text: name }], "Tiền Công/Task": 70000, "TSK Chờ Thanh Toán": { type: 1, value: [{ text: codes }] } },
+  });
+  const lark = fakeLark({ staff: [staff("Trần Thảo Nghi", "TSK1,TSK2"), staff("Uyên Nhi", "TSK3"), staff("Hoài Nam", "")], tasks: [[]] });
+  const settings = config("editors");
+  assert.equal((await handleEditorOptionsRequest({ token: "wrong" }, settings, lark.fetchImpl)).code, 401);
+
+  const people = await handleEditorOptionsRequest({ token: "shared-token", query: "nghi" }, settings, lark.fetchImpl);
+  assert.ok("data" in people);
+  assert.deepEqual(people.data.result.options, [{ id: "tran-thao-nghi", value: "tran-thao-nghi" }]);
+  assert.equal(people.data.result.i18nResources[0].texts["tran-thao-nghi"], "Trần Thảo Nghi");
+
+  const original = console.info;
+  console.info = () => {};
+  try {
+    for (const value of ["tran-thao-nghi", "Trần Thảo Nghi", '{"id":"tran-thao-nghi"}']) {
+      const tasks = await handleExternalOptionsRequest({ token: "shared-token", linkage_params: { nhan_su: value } }, settings, lark.fetchImpl);
+      assert.ok("data" in tasks);
+      assert.deepEqual(tasks.data.result.options.map((option) => option.id), ["TSK1", "TSK2"], value);
+    }
+  } finally {
+    console.info = original;
+  }
+  // Hai ô dùng chung một lần đọc Base.
+  assert.equal(lark.calls.filter((call) => call.url.includes("/tables/tblStaff/")).length, 1);
 });
 
 const sampleOptions = [
