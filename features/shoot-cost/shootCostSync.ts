@@ -6,7 +6,11 @@
 // - mẫu mới chọn mà chưa có dòng → tạo dòng (Số Tiền lấy Tiền Công/Ca Quay ở 2.16 nếu có);
 // - mẫu bị bỏ khỏi ca → xoá dòng nếu chưa nhập tiền và chưa gắn phiếu chi, ngược lại giữ
 //   nguyên và ghi chú để lead xử lý.
-// Dòng Makeup / Địa Điểm do người dùng tự thêm, endpoint này không đụng tới.
+//
+// Makeup / Địa Điểm không có danh sách người ở Lịch Quay, nên người dùng gõ số lượng vào cột
+// "Số Makeup" / "Số Địa Điểm" (user chốt 17/12/2026). Gõ 2 thì ca có đủ 2 dòng, đã gắn ca, chỉ
+// còn điền người nhận và tiền. Ô trống = không quản lý, dòng tự thêm tay được giữ nguyên. Giảm
+// số thì chỉ xoá dòng còn trống hoàn toàn, không xoá dòng đã có tiền, phiếu, người nhận, ghi chú.
 //
 // Chọn 2 mẫu liền tay thì Lark ghi 2 lần sửa trong cùng một giây và chạy workflow 2 lần.
 // Hai lần chạy cùng đọc 2.19 lúc chưa có dòng nào nên cùng tạo, ra mỗi mẫu 2 dòng (OST145,
@@ -44,6 +48,13 @@ const RECHECK_DELAY_MS = 1500;
 const SYNC_TIMEOUT_MS = 8000;
 
 const SHOOT_MODELS = "Mẫu";
+// Cột số lượng ở Lịch Quay → Loại của dòng 3.3.
+const COUNTED_KINDS = [
+  { field: "Số Makeup", kind: "Makeup" },
+  { field: "Số Địa Điểm", kind: "Địa Điểm" },
+] as const;
+// Chặn gõ nhầm số tiền vào cột số lượng.
+const MAX_COUNT = 10;
 const STAFF_NAME = "Tên Nhân Sự";
 const STAFF_ROLE = "Chức Vụ";
 const STAFF_RATE = "Tiền Công/Ca Quay";
@@ -74,6 +85,7 @@ type CostRow = {
   amount: number | null;
   paymentIds: string[];
   note: string;
+  payeeText?: string;
 };
 
 export type ShootCostPlan = {
@@ -93,6 +105,12 @@ function codeOrder(row: CostRow): [number, string] {
   return [digits ? Number(digits) : Number.MAX_SAFE_INTEGER, row.id];
 }
 
+function byCode(a: CostRow, b: CostRow): number {
+  const [na, ia] = codeOrder(a);
+  const [nb, ib] = codeOrder(b);
+  return na - nb || ia.localeCompare(ib);
+}
+
 // Dòng Mẫu trùng (cùng ca, cùng một mẫu): xoá các dòng chưa nhập tiền, chưa gắn phiếu.
 // Nếu nhóm có dòng đã có tiền / phiếu thì giữ các dòng đó và xoá hết dòng trống; nếu không
 // thì giữ dòng có Mã Chi Phí nhỏ nhất. Dòng đã có tiền / phiếu không bao giờ bị xoá.
@@ -106,11 +124,7 @@ export function duplicateModelRows(rows: CostRow[]): string[] {
   const extra: string[] = [];
   for (const group of groups.values()) {
     if (group.length < 2) continue;
-    const empty = group.filter(isUntouched).sort((a, b) => {
-      const [na, ia] = codeOrder(a);
-      const [nb, ib] = codeOrder(b);
-      return na - nb || ia.localeCompare(ib);
-    });
+    const empty = group.filter(isUntouched).sort(byCode);
     const keepOneEmpty = empty.length === group.length;
     extra.push(...(keepOneEmpty ? empty.slice(1) : empty).map((row) => row.id));
   }
@@ -148,6 +162,20 @@ export function planShootCosts(modelNames: string[], staff: Staff[], rows: CostR
   return { create, remove, flag, unknown };
 }
 
+// Phần thuần: so số lượng gõ ở Lịch Quay với các dòng cùng loại đang có.
+export function planCountedRows(kind: string, count: number | null, rows: CostRow[]): { create: number; remove: string[] } {
+  if (count == null || !Number.isInteger(count) || count < 0 || count > MAX_COUNT) return { create: 0, remove: [] };
+  const same = rows.filter((row) => normalizeName(row.kind) === normalizeName(kind));
+  const surplus = same.length - count;
+  if (surplus <= 0) return { create: -surplus, remove: [] };
+  // Xoá từ dòng mới nhất, để các lần chạy song song cùng giữ dòng có Mã Chi Phí nhỏ nhất.
+  const blank = same
+    .filter((row) => isUntouched(row) && !row.note.trim() && !row.payeeText?.trim() && row.modelIds.length === 0)
+    .sort(byCode)
+    .reverse();
+  return { create: 0, remove: blank.slice(0, surplus).map((row) => row.id) };
+}
+
 function toCostRow(record: LarkRecord): CostRow {
   return {
     id: record.record_id,
@@ -157,6 +185,7 @@ function toCostRow(record: LarkRecord): CostRow {
     amount: numberOf(record.fields[COST_FIELD.amount]),
     paymentIds: linkedRecordIds(record.fields[COST_FIELD.payments]),
     note: cellText(record.fields[COST_FIELD.note]),
+    payeeText: cellText(record.fields[COST_FIELD.payeeText]),
   };
 }
 
@@ -196,20 +225,29 @@ export async function handleShootCostSyncRequest(
     const base = { fetchImpl, accessToken, baseToken, timeoutMs: SYNC_TIMEOUT_MS };
 
     // Đọc một dòng 2.11 qua API GET bị Lark trả lỗi 1254002 (bảng nhiều cột công thức),
-    // nên đọc cột Mẫu của cả bảng bằng API tìm kiếm rồi lấy đúng dòng.
+    // nên đọc cột Mẫu và số lượng của cả bảng bằng API tìm kiếm rồi lấy đúng dòng.
     const readShootRows = async () =>
       (
         await searchBaseRecords({
           ...base,
           tableId: costTableId,
-          fieldNames: [COST_FIELD.code, COST_FIELD.shoot, COST_FIELD.kind, COST_FIELD.model, COST_FIELD.amount, COST_FIELD.payments, COST_FIELD.note],
+          fieldNames: [COST_FIELD.code, COST_FIELD.shoot, COST_FIELD.kind, COST_FIELD.model, COST_FIELD.amount, COST_FIELD.payments, COST_FIELD.note, COST_FIELD.payeeText],
         })
       )
         .filter((record) => linkedRecordIds(record.fields[COST_FIELD.shoot]).includes(recordId))
         .map(toCostRow);
 
-    const [shoots, staffRecords, rows] = await Promise.all([
-      searchBaseRecords({ ...base, tableId: shootTableId, fieldNames: [SHOOT_MODELS] }),
+    const readShoot = async () =>
+      (
+        await searchBaseRecords({
+          ...base,
+          tableId: shootTableId,
+          fieldNames: [SHOOT_MODELS, ...COUNTED_KINDS.map((item) => item.field)],
+        })
+      ).find((record) => record.record_id === recordId);
+
+    const [shoot, staffRecords, rows] = await Promise.all([
+      readShoot(),
       searchBaseRecords({
         ...base,
         tableId: staffTableId,
@@ -219,7 +257,6 @@ export async function handleShootCostSyncRequest(
       readShootRows(),
     ]);
 
-    const shoot = shoots.find((record) => record.record_id === recordId);
     if (!shoot) return { code: 404, result: "error", msg: `không tìm thấy ca ${recordId} ở 2.8 Lịch Quay` };
 
     const staff: Staff[] = staffRecords.map((record) => ({
@@ -230,17 +267,34 @@ export async function handleShootCostSyncRequest(
 
     const plan = planShootCosts(selectedNames(shoot.fields[SHOOT_MODELS]), staff, rows);
 
+    const counted = COUNTED_KINDS.map(({ field, kind }) => {
+      const count = numberOf(shoot.fields[field]);
+      return { field, kind, count, ...planCountedRows(kind, count, rows) };
+    });
+    const countedRemove = counted.flatMap((item) => item.remove);
+    const badCounts = counted.filter(
+      ({ count }) => count != null && (!Number.isInteger(count) || count < 0 || count > MAX_COUNT),
+    );
+
     const created = await createBaseRecords({
       ...base,
       tableId: costTableId,
-      records: plan.create.map((item) => ({
-        [COST_FIELD.shoot]: [recordId],
-        [COST_FIELD.kind]: "Mẫu",
-        [COST_FIELD.model]: [item.modelId],
-        ...(item.amount != null ? { [COST_FIELD.amount]: item.amount } : {}),
-      })),
+      records: [
+        ...plan.create.map((item) => ({
+          [COST_FIELD.shoot]: [recordId],
+          [COST_FIELD.kind]: "Mẫu",
+          [COST_FIELD.model]: [item.modelId],
+          ...(item.amount != null ? { [COST_FIELD.amount]: item.amount } : {}),
+        })),
+        ...counted.flatMap((item) =>
+          Array.from({ length: item.create }, () => ({
+            [COST_FIELD.shoot]: [recordId],
+            [COST_FIELD.kind]: item.kind,
+          })),
+        ),
+      ],
     });
-    for (const id of plan.remove) {
+    for (const id of [...plan.remove, ...countedRemove]) {
       await deleteBaseRecord({ ...base, tableId: costTableId, recordId: id });
     }
     for (const id of plan.flag) {
@@ -258,7 +312,15 @@ export async function handleShootCostSyncRequest(
     const deduped: string[] = [];
     if (created.length > 0) {
       await new Promise((resolve) => setTimeout(resolve, config.recheckDelayMs ?? RECHECK_DELAY_MS));
-      for (const id of duplicateModelRows(await readShootRows())) {
+      // Đọc lại cả số lượng: người dùng có thể vừa đổi số, dùng số cũ sẽ xoá nhầm dòng mới.
+      const [latest, latestRows] = await Promise.all([readShoot(), readShootRows()]);
+      const extra = [
+        ...duplicateModelRows(latestRows),
+        ...COUNTED_KINDS.flatMap(
+          ({ field, kind }) => planCountedRows(kind, numberOf(latest?.fields[field]), latestRows).remove,
+        ),
+      ];
+      for (const id of extra) {
         try {
           await deleteBaseRecord({ ...base, tableId: costTableId, recordId: id });
           deduped.push(id);
@@ -268,10 +330,17 @@ export async function handleShootCostSyncRequest(
       }
     }
 
-    const changed = created.length + plan.remove.length + plan.flag.length + deduped.length > 0;
+    const changed = created.length + plan.remove.length + countedRemove.length + plan.flag.length + deduped.length > 0;
     const parts = [
-      created.length ? `tạo ${created.length} dòng (${plan.create.map((item) => item.name).join(", ")})` : "",
+      created.length
+        ? `tạo ${created.length} dòng (${[
+            ...plan.create.map((item) => item.name),
+            ...counted.filter((item) => item.create > 0).map((item) => `${item.create} ${item.kind}`),
+          ].join(", ")})`
+        : "",
       plan.remove.length ? `xoá ${plan.remove.length} dòng mẫu đã bỏ hoặc bị trùng` : "",
+      countedRemove.length ? `xoá ${countedRemove.length} dòng Makeup / Địa Điểm còn trống do giảm số lượng` : "",
+      ...badCounts.map((item) => `${item.field} = ${item.count} không hợp lệ (chỉ nhận 0–${MAX_COUNT})`),
       deduped.length ? `xoá ${deduped.length} dòng trùng do workflow chạy 2 lần` : "",
       plan.flag.length ? `ghi chú ${plan.flag.length} dòng mẫu đã bỏ nhưng có tiền / phiếu` : "",
       plan.unknown.length ? `không có ở 3.4 Nhân Sự Ngoài: ${plan.unknown.join(", ")}` : "",
@@ -282,7 +351,7 @@ export async function handleShootCostSyncRequest(
       result: changed ? "updated" : "skipped",
       msg: parts.join("; ") || "đã khớp, không đổi",
       created,
-      removed: plan.remove,
+      removed: [...plan.remove, ...countedRemove],
       deduped,
       flagged: plan.flag,
       unknown: plan.unknown,

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { costCodesIn } from "../features/shoot-cost/costTable";
 import { buildCostOptions, filterByPayee, handleShootCostOptionsRequest } from "../features/shoot-cost/shootCostOptions";
-import { duplicateModelRows, handleShootCostSyncRequest, planShootCosts, selectedNames } from "../features/shoot-cost/shootCostSync";
+import { duplicateModelRows, handleShootCostSyncRequest, planCountedRows, planShootCosts, selectedNames } from "../features/shoot-cost/shootCostSync";
 import {
   costWarnings,
   handlePaymentSyncRequest,
@@ -254,6 +254,98 @@ test("removes rows created twice when the workflow runs two times at once", asyn
   assert.equal(result.result, "updated");
   assert.deepEqual(deleted, ["new0", "new1"]);
   assert.ok(result.code === 0 && result.deduped.length === 2);
+});
+
+test("plans Makeup and location rows from the counts typed on the shoot", () => {
+  const row = (id: string, code: string, extra: Record<string, unknown> = {}) => ({
+    id,
+    code,
+    kind: "Makeup",
+    modelIds: [],
+    amount: null,
+    paymentIds: [],
+    note: "",
+    ...extra,
+  });
+  assert.deepEqual(planCountedRows("Makeup", 2, []), { create: 2, remove: [] });
+  // Dòng tự thêm tay được tính vào số lượng; loại khác thì không.
+  assert.deepEqual(planCountedRows("Makeup", 2, [row("a", "CP00001", { amount: 900_000 })]), { create: 1, remove: [] });
+  assert.deepEqual(planCountedRows("Địa Điểm", 1, [row("a", "CP00001")]), { create: 1, remove: [] });
+  // Ô trống hoặc gõ nhầm số tiền thì không làm gì.
+  for (const count of [null, 1_300_000, 1.5, -1]) {
+    assert.deepEqual(planCountedRows("Makeup", count, [row("a", "CP00001")]), { create: 0, remove: [] });
+  }
+  // Giảm số: xoá dòng trống mới nhất, giữ dòng đã có thông tin.
+  assert.deepEqual(planCountedRows("Makeup", 1, [row("a", "CP00001"), row("b", "CP00002")]).remove, ["b"]);
+  assert.deepEqual(
+    planCountedRows("Makeup", 0, [
+      row("paid", "CP00001", { paymentIds: ["rec31"] }),
+      row("named", "CP00002", { payeeText: "Trâm Anh" }),
+      row("noted", "CP00003", { note: "chờ báo giá" }),
+      row("blank", "CP00004"),
+    ]).remove,
+    ["blank"],
+  );
+});
+
+test("creates counted rows once even when two workflow runs overlap", async () => {
+  // Kho 3.3 giả, dùng chung cho hai lần chạy song song.
+  type Row = { record_id: string; fields: Record<string, unknown> };
+  let store: Row[] = [];
+  let next = 1;
+  const fetchImpl = async (url: string, init?: RequestInit) => {
+    const ok = (payload: unknown = {}) => new Response(JSON.stringify({ code: 0, ...(payload as object) }));
+    const method = init?.method ?? "GET";
+    if (url.includes("tenant_access_token")) return ok({ tenant_access_token: "t", expire: 7200 });
+    if (url.includes("/tables/tbl28/records/search")) {
+      return ok({ data: { has_more: false, items: [{ record_id: "recShoot", fields: { "Số Makeup": 2, "Số Địa Điểm": 1 } }] } });
+    }
+    if (url.includes("/tables/tbl34/records/search")) return ok({ data: { has_more: false, items: [] } });
+    if (url.includes("/tables/tbl33/records/search")) return ok({ data: { has_more: false, items: [...store] } });
+    if (url.includes("/tables/tbl33/records/batch_create")) {
+      const records = JSON.parse(String(init?.body)).records as { fields: Record<string, unknown> }[];
+      const added = records.map(({ fields }) => {
+        const n = next++;
+        return {
+          record_id: `row${n}`,
+          fields: { ...fields, "Mã Chi Phí": `CP0000${n}`, "Ca Quay": { link_record_ids: fields["Ca Quay"] } },
+        };
+      });
+      store = [...store, ...added];
+      return ok({ data: { records: added.map(({ record_id }) => ({ record_id })) } });
+    }
+    if (url.includes("/tables/tbl33/records/") && method === "DELETE") {
+      const id = url.split("/").pop();
+      if (!store.some((row) => row.record_id === id)) return new Response(JSON.stringify({ code: 1254043, msg: "RecordIdNotFound" }));
+      store = store.filter((row) => row.record_id !== id);
+      return ok({ data: {} });
+    }
+    throw new Error(`unexpected ${method} ${url}`);
+  };
+  const run = () =>
+    handleShootCostSyncRequest(
+      { token: "secret", base_token: "base", table_id: "tbl28", record_id: "recShoot", cost_table_id: "tbl33", staff_table_id: "tbl34" },
+      { appId: "app_counts", appSecret: "s", requestToken: "secret", recheckDelayMs: 20 },
+      fetchImpl,
+    );
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    const results = await quiet(() => Promise.all([run(), run()]));
+    assert.ok(results.every((result) => result.code === 0));
+  } finally {
+    console.warn = warn;
+  }
+  assert.equal(next - 1, 6, "cả hai lần chạy đều đã tạo dòng");
+  assert.deepEqual(
+    store.map((row) => [row.record_id, row.fields["Loại"]]),
+    [
+      ["row1", "Makeup"],
+      ["row2", "Makeup"],
+      ["row3", "Địa Điểm"],
+    ],
+  );
+  assert.equal((await quiet(run)).result, "skipped");
 });
 
 // ---- Phiếu chi chọn nhiều khoản 2.19 ----
