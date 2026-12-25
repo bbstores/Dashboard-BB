@@ -75,7 +75,7 @@ test("builds one option per task, sorted by editor then code, merging shared tas
       { name: "Uyên Nhi", wagePerTask: 70000, codes: ["TSK10520", "TSK10398"] },
       { name: "Trần Thảo Nghi", wagePerTask: 70000, codes: ["TSK10398", "TSK4195"] },
     ],
-    new Map([["TSK4195", "Edit video BST T10"]]),
+    new Map([["TSK4195", { name: "Edit video BST T10", customWage: null }]]),
   );
 
   assert.deepEqual(
@@ -87,6 +87,24 @@ test("builds one option per task, sorted by editor then code, merging shared tas
     ],
   );
   assert.deepEqual(options.map((option) => option.id), ["TSK4195", "TSK10398", "TSK10520"]);
+});
+
+test("shows the task's own wage when set, otherwise the editor's default", () => {
+  const options = buildPendingTaskOptions(
+    [{ name: "Trung Kiên", wagePerTask: 70000, codes: ["TSK1", "TSK2", "TSK3"] }],
+    new Map([
+      ["TSK1", { name: "Edit A", customWage: 150000 }],
+      ["TSK2", { name: "Edit B", customWage: null }],
+    ]),
+  );
+  assert.deepEqual(
+    options.map((option) => option.label),
+    [
+      "Trung Kiên · TSK1 · Edit A · 150.000đ",
+      "Trung Kiên · TSK2 · Edit B · 70.000đ",
+      "Trung Kiên · TSK3 · 70.000đ",
+    ],
+  );
 });
 
 test("formats the response the way Lark external options expect", () => {
@@ -120,7 +138,7 @@ test("loads editors and task names from Base, following pagination", async () =>
     ],
     tasks: [
       [{ record_id: "a", fields: { "Công việc": "TSK10398", "Tên Task": [{ text: "Graphic BST" }] } }],
-      [{ record_id: "b", fields: { "Công việc": "TSK10520", "Tên Task": [{ text: "Edit video" }] } }],
+      [{ record_id: "b", fields: { "Công việc": "TSK10520", "Tên Task": [{ text: "Edit video" }], "Tiền Công Riêng": 150000 } }],
     ],
   });
 
@@ -134,7 +152,7 @@ test("loads editors and task names from Base, following pagination", async () =>
   assert.ok("data" in response);
   assert.deepEqual(Object.values(response.data.result.i18nResources[0].texts), [
     "Uyên Nhi · TSK10398 · Graphic BST · 70.000đ",
-    "Uyên Nhi · TSK10520 · Edit video · 70.000đ",
+    "Uyên Nhi · TSK10520 · Edit video · 150.000đ",
   ]);
 
   const searches = lark.calls.filter((call) => call.url.includes("/records/search"));

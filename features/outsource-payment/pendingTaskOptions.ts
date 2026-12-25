@@ -1,6 +1,7 @@
 // Danh sách task outsource chờ thanh toán, trả cho ô "external options" của phiếu Approval.
 // Nguồn: cột "TSK Chờ Thanh Toán" ở 2.16 Nhân Sự Ngoài (đã loại Pending/Cancel, Archived
 // và task đã có trong dòng 2.8 Outsource + Đã Thanh Toán). Tên task lấy từ 2.6 Tasklist.
+// Giá: "Tiền Công Riêng" ở 2.6 nếu có, không thì "Tiền Công/Task" của editor (25/12/2026).
 // Task đang nằm trong phiếu dự trù chưa duyệt vẫn hiện (user chốt 07/11/2026).
 // Lọc theo nhân sự: ô Tên Nhân Sự trong nhóm "Data from Base" không chọn được làm Dependent
 // parameter, nên form có thêm ô chọn một "Nhân Sự Thanh Toán" lấy danh sách từ
@@ -33,7 +34,10 @@ type EditorRow = {
 
 type ExternalOption = { id: string; value: string; label: string };
 
-type OptionData = { editors: EditorRow[]; taskNames: Map<string, string> };
+// customWage: "Tiền Công Riêng" ở 2.6, null khi task dùng mức chung của editor.
+type TaskInfo = { name: string; customWage: number | null };
+
+type OptionData = { editors: EditorRow[]; tasks: Map<string, TaskInfo> };
 
 const CACHE_MS = 60_000;
 const TASK_NAME_MAX = 60;
@@ -142,7 +146,7 @@ function shorten(text: string): string {
 
 export function buildPendingTaskOptions(
   editors: Pick<EditorRow, "name" | "wagePerTask" | "codes">[],
-  taskNames: Map<string, string>,
+  tasks: Map<string, TaskInfo>,
 ): ExternalOption[] {
   const byCode = new Map<string, { names: string[]; wage: number | null }>();
   for (const editor of editors) {
@@ -160,9 +164,10 @@ export function buildPendingTaskOptions(
   return [...byCode.entries()]
     .map(([code, entry]) => {
       const parts = [entry.names.join(" + "), code];
-      const taskName = taskNames.get(code);
-      if (taskName) parts.push(shorten(taskName));
-      if (entry.wage != null) parts.push(formatVnd(entry.wage));
+      const task = tasks.get(code);
+      if (task?.name) parts.push(shorten(task.name));
+      const wage = task?.customWage ?? entry.wage;
+      if (wage != null) parts.push(formatVnd(wage));
       return { id: code, value: code, label: parts.join(" · "), editor: entry.names[0] };
     })
     .sort(
@@ -258,7 +263,7 @@ async function loadOptionData(
       accessToken,
       baseToken: config.baseToken,
       tableId: config.taskTableId,
-      fieldNames: ["Công việc", "Tên Task"],
+      fieldNames: ["Công việc", "Tên Task", "Tiền Công Riêng"],
       filter: {
         conjunction: "and",
         conditions: [{ field_name: "Outsource", operator: "isNotEmpty", value: [] }],
@@ -272,14 +277,17 @@ async function loadOptionData(
     wagePerTask: cellNumber(record.fields["Tiền Công/Task"]),
     codes: parseTaskCodes(cellText(record.fields["TSK Chờ Thanh Toán"])),
   }));
-  const taskNames = new Map(
+  const tasks = new Map<string, TaskInfo>(
     taskRecords.map((record) => [
       cellText(record.fields["Công việc"]).trim().toUpperCase(),
-      cellText(record.fields["Tên Task"]),
+      {
+        name: cellText(record.fields["Tên Task"]),
+        customWage: cellNumber(record.fields["Tiền Công Riêng"]),
+      },
     ]),
   );
 
-  return { editors, taskNames };
+  return { editors, tasks };
 }
 
 type OptionsRequest = {
@@ -346,7 +354,7 @@ export async function handleExternalOptionsRequest(
         selected ? `→ ${selected.map((editor) => editor.name).join(", ")}` : "→ không khớp, trả tất cả",
       );
     }
-    return buildPendingTaskOptions(selected ?? data.editors, data.taskNames);
+    return buildPendingTaskOptions(selected ?? data.editors, data.tasks);
   });
 }
 
